@@ -1,0 +1,91 @@
+<svg id="alienSvg" viewBox="28 6 100 84" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges" data-mouth="closed" data-blink="open"><style>
+.mouth-state{display:none}
+svg[data-mouth="closed"] #mouth-closed{display:inline}
+svg[data-mouth="small"] #mouth-small{display:inline}
+svg[data-mouth="mid"] #mouth-mid{display:inline}
+svg[data-mouth="wide"] #mouth-wide{display:inline}
+svg[data-mouth="round"] #mouth-round{display:inline}
+#eyes-open,#eyes-half,#eyes-closed{display:none}
+svg[data-blink="open"] #eyes-open{display:inline}
+svg[data-blink="half"] #eyes-half{display:inline}
+svg[data-blink="closed"] #eyes-closed{display:inline}
+.tw1{animation:twinkle 3.4s infinite ease-in-out}
+.tw2{animation:twinkle 4.7s infinite ease-in-out 1.2s}
+.tw3{animation:twinkle 2.8s infinite ease-in-out .6s}
+@keyframes twinkle{0%,100%{opacity:1}50%{opacity:.35}}
+</style>
+            <path fill="#f4f4fa" d="M60 42 H97 V53 H96 V56 H95 V59 H94 V61 H93 V63 H92 V65 H91 V68 H90 V75 H93 V76 H97 V77 H101 V78 H105 V79 H108 V80 H111 V81 H114 V82 H116 V83 H118 V84 H120 V85 H122 V86 H123 V87 H124 V88 H125 V90 H32 V88 H33 V87 H34 V86 H35 V85 H37 V84 H39 V83 H41 V82 H43 V81 H46 V80 H49 V79 H52 V78 H56 V77 H60 V76 H64 V75 H67 V68 H66 V65 H65 V63 H64 V61 H63 V59 H62 V56 H61 V53 H60 Z"/>
+            <path fill="#060609" d="M61 42 H96 V53 H95 V56 H94 V59 H93 V61 H92 V63 H91 V65 H90 V68 H89 V76 H92 V77 H96 V78 H100 V79 H104 V80 H107 V81 H110 V82 H113 V83 H115 V84 H117 V85 H119 V86 H121 V87 H122 V88 H123 V89 H124 V90 H33 V89 H34 V88 H35 V87 H36 V86 H38 V85 H40 V84 H42 V83 H44 V82 H47 V81 H50 V80 H53 V79 H57 V78 H61 V77 H65 V76 H68 V68 H67 V65 H66 V63 H65 V61 H64 V59 H63 V56 H62 V53 H61 Z"/>
+            <g fill="#f4f4fa">
+              <rect x="76" y="80" width="1" height="1" class="tw1"/>
+              <rect x="65" y="84" width="1" height="1"/>
+              <rect x="101" y="84" width="1" height="1" class="tw2"/>
+              <rect x="82" y="87" width="1" height="1"/>
+              <rect x="46" y="87" width="1" height="1" class="tw3"/>
+              <rect x="111" y="89" width="1" height="1"/>
+              <rect x="57" y="89" width="1" height="1" fill="#9ea2ba"/>
+              <rect x="92" y="82" width="1" height="1" fill="#9ea2ba" class="tw1"/>
+            </g>
+            <g id="character-horns">
+              <path fill="#f4f4fa" d="M76 12 H81 V13 H82 V14 H83 V27 H84 V30 H85 V31 H88 V32 H91 V33 H94 V34 H96 V43 H61 V34 H63 V33 H66 V32 H69 V31 H72 V30 H73 V27 H74 V14 H75 V13 H76 Z"/>
+              <path fill="#f4f4fa" d="M59 22 H61 V23 H60 V25 H59 V29 H60 V33 H62 V37 H64 V39 H65 V43 H59 V41 H56 V39 H54 V37 H53 V30 H54 V28 H55 V26 H56 V24 H58 V23 H59 Z"/>
+              <path fill="#f4f4fa" d="M96 22 H98 V23 H99 V24 H101 V26 H102 V28 H103 V30 H104 V37 H103 V39 H101 V41 H98 V43 H92 V39 H93 V37 H95 V33 H97 V29 H98 V25 H97 V23 H96 Z"/>
+              <path fill="#585a75" d="M76 13 H81 V14 H82 V28 H83 V31 H85 V32 H88 V33 H91 V34 H95 V41 H83 V43 H74 V41 H62 V34 H66 V33 H69 V32 H72 V31 H74 V28 H75 V14 H76 Z"/>
+              <path fill="#4a4c66" d="M79 14 H82 V28 H83 V32 H84 V41 H79 Z"/>
+              <path fill="#9c9eb8" d="M76 13 H81 V14 H79 V32 H75 V14 H76 Z"/>
+              <path fill="#d4d6e8" d="M76 13 H81 V14 H79 V19 H78 V25 H75 V14 H76 Z"/>
+              <rect x="74" y="28" width="4" height="4" fill="#9c9eb8"/>
+              <path fill="#060609" d="M62 40 H74 V42 H76 V43 H81 V42 H83 V40 H95 V44 H62 Z"/>
+              <path fill="#585a75" d="M59 23 H60 V25 H58 V29 H59 V33 H61 V37 H63 V39 H64 V42 H59 V40 H57 V38 H55 V36 H54 V30 H55 V28 H56 V26 H57 V24 H59 Z"/>
+              <path fill="#8688a3" d="M58 24 H59 V26 H57 V30 H56 V36 H57 V38 H59 V39 H57 V37 H55 V35 H54 V30 H55 V28 H56 V26 H58 Z"/>
+              <path fill="#585a75" d="M97 23 H98 V24 H100 V26 H101 V28 H102 V30 H103 V36 H102 V38 H100 V40 H98 V42 H93 V39 H94 V37 H96 V33 H98 V29 H99 V25 H97 Z"/>
+              <path fill="#8688a3" d="M98 24 H99 V26 H101 V28 H102 V30 H103 V35 H102 V37 H100 V39 H98 V38 H100 V36 H101 V30 H100 V26 H98 Z"/>
+            </g>
+            <g id="character-eyes" class="eyes">
+              <g id="eyes-open" fill="#8ef632">
+                <path d="M63 48 H66 V49 H70 V50 H72 V51 H74 V52 H75 V55 H72 V54 H69 V53 H67 V52 H66 V51 H65 V50 H64 V49 H63 Z"/>
+                <path d="M91 48 H94 V49 H93 V50 H92 V51 H91 V52 H90 V53 H88 V54 H85 V55 H82 V52 H83 V51 H85 V50 H87 V49 H91 Z"/>
+              </g>
+              <g id="eyes-half" fill="#8ef632">
+                <path d="M65 51 H73 V52 H75 V54 H70 V53 H66 V52 H65 Z"/>
+                <path d="M84 51 H92 V52 H91 V53 H87 V54 H82 V52 H84 Z"/>
+              </g>
+              <g id="eyes-closed" fill="#4aa11b">
+                <rect x="65" y="52" width="9" height="1"/><rect x="83" y="52" width="9" height="1"/>
+              </g>
+            </g>
+            <g id="character-mouth">
+              <g id="mouth-closed" class="mouth-state"><rect x="74" y="63" width="9" height="1" fill="#f4f4fa"/><rect x="74" y="63" width="1" height="1" fill="#c7c9db"/><rect x="82" y="63" width="1" height="1" fill="#c7c9db"/></g>
+              <g id="mouth-small" class="mouth-state"><rect x="75" y="62" width="7" height="1" fill="#f4f4fa"/><rect x="74" y="63" width="1" height="1" fill="#f4f4fa"/><rect x="75" y="63" width="7" height="1" fill="#23152b"/><rect x="82" y="63" width="1" height="1" fill="#f4f4fa"/><rect x="75" y="64" width="7" height="1" fill="#d8dae8"/></g>
+              <g id="mouth-mid" class="mouth-state"><rect x="75" y="61" width="7" height="1" fill="#f4f4fa"/><rect x="74" y="62" width="1" height="2" fill="#f4f4fa"/><rect x="82" y="62" width="1" height="2" fill="#f4f4fa"/><rect x="75" y="62" width="7" height="2" fill="#1c1024"/><rect x="76" y="62" width="5" height="1" fill="#2f1c3b"/><rect x="75" y="64" width="7" height="1" fill="#d8dae8"/></g>
+              <g id="mouth-wide" class="mouth-state"><rect x="74" y="61" width="9" height="1" fill="#f4f4fa"/><rect x="73" y="62" width="1" height="2" fill="#f4f4fa"/><rect x="83" y="62" width="1" height="2" fill="#f4f4fa"/><rect x="74" y="62" width="9" height="2" fill="#150b1c"/><rect x="74" y="64" width="1" height="1" fill="#f4f4fa"/><rect x="75" y="64" width="7" height="1" fill="#3a2047"/><rect x="82" y="64" width="1" height="1" fill="#f4f4fa"/><rect x="75" y="65" width="7" height="1" fill="#d8dae8"/></g>
+              <g id="mouth-round" class="mouth-state"><rect x="76" y="61" width="5" height="1" fill="#f4f4fa"/><rect x="75" y="62" width="1" height="2" fill="#f4f4fa"/><rect x="81" y="62" width="1" height="2" fill="#f4f4fa"/><rect x="76" y="62" width="5" height="2" fill="#170c1e"/><rect x="76" y="64" width="5" height="1" fill="#d8dae8"/></g>
+            </g>
+            <script><![CDATA[
+              (function () {
+                var root = document.documentElement;
+                var alive = true;
+
+                function blink() {
+                  var seq = ['half', 'closed', 'half', 'open'];
+                  var i = 0;
+                  var tick = setInterval(function () {
+                    root.setAttribute('data-blink', seq[i++]);
+                    if (i >= seq.length) clearInterval(tick);
+                  }, 70);
+                }
+
+                (function loop() {
+                  if (!alive) return;
+                  setTimeout(function () {
+                    blink();
+                    loop();
+                  }, 3200 + Math.random() * 2600);
+                })();
+
+                window.addEventListener('pagehide', function () {
+                  alive = false;
+                });
+              })();
+            ]]></script>
+          </svg>

@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>05 — WRENCH</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; border-radius: 0; }
+html, body {
+  width: 100%; height: 100%;
+  background: #020308;
+  overflow: hidden;
+  font-family: 'Silkscreen', 'Courier New', ui-monospace, monospace;
+  color: #f1f5f9;
+}
+#viewport {
+  position: fixed; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  background: #020308;
+}
+#stage {
+  position: relative;
+  width: 1600px; height: 900px;
+  background: #070916;
+  overflow: hidden;
+  transform-origin: center center;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  flex-shrink: 0;
+}
+#scene-svg {
+  position: absolute; inset: 0;
+  width: 1600px; height: 900px;
+  display: block;
+}
+.copy-scrim {
+  position: absolute; left: 0; bottom: 0;
+  width: 960px; height: 470px;
+  pointer-events: none; z-index: 5;
+  background: linear-gradient(15deg, rgba(7,9,22,0.88) 0%, rgba(7,9,22,0.72) 48%, rgba(7,9,22,0) 86%);
+}
+.text-layer {
+  position: absolute; z-index: 10;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+.text-layer.zone-bottom {
+  left: 68px; bottom: 56px;
+  max-width: 820px;
+  text-align: left;
+}
+.text-layer.zone-center {
+  left: 50%; top: 48%;
+  transform: translate(-50%, -50%);
+  width: 1260px;
+  text-align: center;
+  display: flex; flex-direction: column; align-items: center;
+}
+.accent-cyan { --acc: #5ce1e6; --acc-dim: #2b8d94; }
+.accent-gold { --acc: #e8b856; --acc-dim: #a87e2c; }
+.accent-lime { --acc: #8ef632; --acc-dim: #519e1a; }
+.accent-coral { --acc: #e84a5f; --acc-dim: #9e2838; }
+
+.title {
+  font-family: 'Silkscreen', 'Courier New', monospace;
+  font-size: 60px; line-height: 1.08;
+  font-weight: 700; letter-spacing: 2px;
+  color: #f1f5f9;
+  text-shadow: 4px 4px 0 #020308;
+  margin-bottom: 18px;
+  position: relative;
+  display: inline-block;
+  padding-bottom: 10px;
+}
+.title::after {
+  content: "";
+  display: block;
+  position: absolute; left: 0; bottom: 0;
+  width: 100%; height: 4px;
+  background: var(--acc);
+  
+}
+.zone-center .title {
+  margin-bottom: 24px;
+}
+.big-wrap {
+  margin-bottom: 22px;
+  opacity: 0; visibility: hidden;
+}
+.big-wrap.visible, .show-all .big-wrap {
+  opacity: 1; visibility: visible;
+}
+.big-val {
+  font-family: 'VT323', 'Silkscreen', monospace;
+  font-size: 152px; line-height: 0.88;
+  color: rgba(241,245,249,0.28);
+  text-shadow: 4px 4px 0 #020308;
+  letter-spacing: 3px;
+}
+.big-val.lit, .show-all .big-val {
+  color: var(--acc);
+}
+.big-unit {
+  font-family: 'Silkscreen', 'Courier New', monospace;
+  font-size: 20px; line-height: 1.3;
+  letter-spacing: 2px;
+  color: rgba(241,245,249,0.28);
+  text-shadow: 4px 4px 0 #020308;
+  margin-top: 6px;
+}
+.big-unit.lit, .show-all .big-unit {
+  color: #f1f5f9;
+}
+.line {
+  font-family: 'Silkscreen', 'Courier New', monospace;
+  font-size: 34px; line-height: 1.32;
+  letter-spacing: 1px;
+  margin-bottom: 8px;
+  opacity: 0; visibility: hidden;
+  text-shadow: 4px 4px 0 #020308;
+}
+.line.visible, .show-all .line {
+  opacity: 1; visibility: visible;
+}
+.w {
+  color: rgba(241,245,249,0.26);
+  position: relative;
+  display: inline-block;
+}
+.w.lit, .show-all .w {
+  color: #f1f5f9;
+}
+.w.acc.lit, .show-all .w.acc {
+  color: var(--acc);
+}
+.line-accent-coral .w.lit, .show-all .line-accent-coral .w {
+  color: #e84a5f;
+}
+.line-accent-gold .w.lit, .show-all .line-accent-gold .w {
+  color: #e8b856;
+}
+.w.strike.struck::after, .show-all .w.strike::after {
+  content: "";
+  position: absolute; left: -2px; right: -2px; top: 50%;
+  height: 4px; margin-top: -2px;
+  background: #e84a5f;
+  box-shadow: 2px 2px 0 #020308;
+}
+.cite {
+  font-family: 'Silkscreen', 'Courier New', monospace;
+  font-size: 16px; letter-spacing: 2px;
+  color: rgba(241,245,249,0.28);
+  text-shadow: 4px 4px 0 #020308;
+  margin-top: 18px;
+  opacity: 0; visibility: hidden;
+}
+.cite.visible, .show-all .cite {
+  opacity: 1; visibility: visible;
+}
+.cite.lit, .show-all .cite {
+  color: var(--acc);
+}
+.caret {
+  display: inline-block;
+  width: 10px; height: 28px;
+  background: var(--acc);
+  margin-left: 10px;
+  vertical-align: -3px;
+  animation: caretBlink 0.8s steps(1) infinite;
+}
+@keyframes caretBlink {
+  0%,49% { opacity: 1; }
+  50%,100% { opacity: 0; }
+}
+@keyframes titleUnderline {
+  0%,49% { background: var(--acc); }
+  50%,100% { background: var(--acc-dim); }
+}
+
+/* Preview Controls */
+#preview-controls {
+  position: fixed; top: 14px; right: 14px; z-index: 999;
+  display: flex; gap: 8px;
+}
+#preview-controls button {
+  font-family: 'Silkscreen', 'Courier New', monospace;
+  font-size: 12px; letter-spacing: 1px;
+  padding: 8px 12px;
+  background: #101a36; color: #f1f5f9;
+  border: 2px solid #5ce1e6;
+  box-shadow: 3px 3px 0 #020308;
+  cursor: pointer; text-transform: uppercase;
+}
+#preview-controls button:hover { background: #1b2a52; }
+#preview-controls button.active { background: #e84a5f; color: #070916; border-color: #f1f5f9; }
+
+/* Scene-specific animations */
+
+@keyframes kf_pstars{0%{transform:translateX(0px)}15%{transform:translateX(2px)}100%{transform:translateX(2px)}}
+#planet-stars{animation:kf_pstars 12s steps(2) 0.6s infinite}
+
+@keyframes kf_fan{0%{transform:rotate(0deg)}100%{transform:rotate(90deg)}} #cooling-fan{transform-box:fill-box;transform-origin:259px 51px;animation:kf_fan 0.4s steps(4) infinite}
+
+@keyframes kf_led1{0%,49%{opacity:1}50%,100%{opacity:0.2}}
+@keyframes kf_led2{0%,60%{opacity:0.2}61%,100%{opacity:1}}
+#c-led1{animation:kf_led1 1.5s steps(1) infinite}
+#c-led2{animation:kf_led2 2.5s steps(1) infinite}
+#c-led3{animation:kf_led1 3s steps(1) infinite}
+#c-led4{animation:kf_led2 4s steps(1) infinite}
+
+@keyframes kf_spark{0%,33%{opacity:1}34%,66%{opacity:0.2}67%,100%{opacity:0.85}} #fray-sparks{animation:kf_spark 1.8s steps(3) infinite}
+@keyframes kf_csway{0%,49%{transform:translateY(0px)}50%,100%{transform:translateY(1px)}} #cable-sway{animation:kf_csway 5s steps(2) infinite}
+
+@keyframes kf_wrench{
+  0%,54%{transform:translate(0px,0px)}
+  55%{transform:translate(3px,-2px)}
+  57%{transform:translate(0px,0px)}
+  100%{transform:translate(0px,0px)}
+}
+#wrench-glint{animation:kf_wrench 12.24s steps(3) infinite}
+
+@keyframes kf_osc{0%,49%{transform:translateX(0px)}50%,100%{transform:translateX(1px)}} #oscilloscope{animation:kf_osc 1.2s steps(2) infinite}
+
+@keyframes kf_smk{0%{transform:translateY(0px);opacity:0.8}100%{transform:translateY(-8px);opacity:0.1}}
+#solder-smoke{animation:kf_smk 4s steps(5) infinite}
+#mug-steam{animation:kf_smk 3s steps(4) infinite}
+
+@keyframes kf_wlmp{0%,92%{opacity:1}95%{opacity:0.65}100%{opacity:1}} #lamp-flicker{animation:kf_wlmp 3.5s steps(1) infinite}
+
+@keyframes kf_drone{0%,49%{transform:translateY(0px)}50%,100%{transform:translateY(-2px)}}
+@keyframes kf_deye{0%,49%{fill:#5ce1e6}50%,100%{fill:#e84a5f}}
+#drone-eye{animation:kf_drone 4s steps(2) infinite}
+#d-eye-px{animation:kf_deye 2s steps(2) infinite}
+
+@keyframes kf_dust_a { 0%{transform:translate(0px,0px)} 50%{transform:translate(1px,-2px)} 100%{transform:translate(0px,0px)} }
+@keyframes kf_dust_b { 0%{transform:translate(0px,0px)} 50%{transform:translate(-1px,-3px)} 100%{transform:translate(0px,0px)} }
+#dust-a { animation: kf_dust_a 7s steps(3) infinite; }
+#dust-b { animation: kf_dust_b 9s steps(3) infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; }
+}
+</style>
+</head>
+<body>
+<div id="viewport">
+  <div id="stage">
+    <svg id="scene-svg" viewBox="0 0 320 180" width="1600" height="900" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges"><defs><pattern id="d_070916_0b1226_bayer12" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="4" fill="#070916"/><rect x="0" y="0" width="1" height="1" fill="#0b1226"/><rect x="2" y="2" width="1" height="1" fill="#0b1226"/></pattern><pattern id="d_2a1a4a_2b8d94_hstripe" width="2" height="2" patternUnits="userSpaceOnUse"><rect width="2" height="2" fill="#2a1a4a"/><rect x="0" y="0" width="2" height="1" fill="#2b8d94"/></pattern></defs><rect x="0" y="0" width="320" height="180" fill="#070916"/><rect x="0" y="0" width="320" height="120" fill="url(#d_070916_0b1226_bayer12)" opacity="0.65"/><rect x="44" y="17" width="1" height="1" fill="#1b2a52"/><rect x="39" y="18" width="11" height="1" fill="#1b2a52"/><rect x="36" y="19" width="17" height="1" fill="#1b2a52"/><rect x="35" y="20" width="19" height="1" fill="#1b2a52"/><rect x="34" y="21" width="21" height="1" fill="#1b2a52"/><rect x="32" y="22" width="25" height="1" fill="#1b2a52"/><rect x="32" y="23" width="25" height="1" fill="#1b2a52"/><rect x="31" y="24" width="27" height="1" fill="#1b2a52"/><rect x="30" y="25" width="29" height="1" fill="#1b2a52"/><rect x="29" y="26" width="31" height="1" fill="#1b2a52"/><rect x="29" y="27" width="31" height="1" fill="#1b2a52"/><rect x="29" y="28" width="31" height="1" fill="#1b2a52"/><rect x="28" y="29" width="33" height="1" fill="#1b2a52"/><rect x="28" y="30" width="33" height="1" fill="#1b2a52"/><rect x="28" y="31" width="33" height="1" fill="#1b2a52"/><rect x="28" y="32" width="33" height="1" fill="#1b2a52"/><rect x="28" y="33" width="33" height="1" fill="#1b2a52"/><rect x="27" y="34" width="35" height="1" fill="#1b2a52"/><rect x="28" y="35" width="33" height="1" fill="#1b2a52"/><rect x="28" y="36" width="33" height="1" fill="#1b2a52"/><rect x="28" y="37" width="33" height="1" fill="#1b2a52"/><rect x="28" y="38" width="33" height="1" fill="#1b2a52"/><rect x="28" y="39" width="33" height="1" fill="#1b2a52"/><rect x="29" y="40" width="31" height="1" fill="#1b2a52"/><rect x="29" y="41" width="31" height="1" fill="#1b2a52"/><rect x="29" y="42" width="31" height="1" fill="#1b2a52"/><rect x="30" y="43" width="29" height="1" fill="#1b2a52"/><rect x="31" y="44" width="27" height="1" fill="#1b2a52"/><rect x="32" y="45" width="25" height="1" fill="#1b2a52"/><rect x="32" y="46" width="25" height="1" fill="#1b2a52"/><rect x="34" y="47" width="21" height="1" fill="#1b2a52"/><rect x="35" y="48" width="19" height="1" fill="#1b2a52"/><rect x="36" y="49" width="17" height="1" fill="#1b2a52"/><rect x="39" y="50" width="11" height="1" fill="#1b2a52"/><rect x="44" y="51" width="1" height="1" fill="#1b2a52"/><rect x="44" y="19" width="1" height="1" fill="#070916"/><rect x="39" y="20" width="11" height="1" fill="#070916"/><rect x="37" y="21" width="15" height="1" fill="#070916"/><rect x="35" y="22" width="19" height="1" fill="#070916"/><rect x="34" y="23" width="21" height="1" fill="#070916"/><rect x="33" y="24" width="23" height="1" fill="#070916"/><rect x="32" y="25" width="25" height="1" fill="#070916"/><rect x="32" y="26" width="25" height="1" fill="#070916"/><rect x="31" y="27" width="27" height="1" fill="#070916"/><rect x="31" y="28" width="27" height="1" fill="#070916"/><rect x="30" y="29" width="29" height="1" fill="#070916"/><rect x="30" y="30" width="29" height="1" fill="#070916"/><rect x="30" y="31" width="29" height="1" fill="#070916"/><rect x="30" y="32" width="29" height="1" fill="#070916"/><rect x="30" y="33" width="29" height="1" fill="#070916"/><rect x="29" y="34" width="31" height="1" fill="#070916"/><rect x="30" y="35" width="29" height="1" fill="#070916"/><rect x="30" y="36" width="29" height="1" fill="#070916"/><rect x="30" y="37" width="29" height="1" fill="#070916"/><rect x="30" y="38" width="29" height="1" fill="#070916"/><rect x="30" y="39" width="29" height="1" fill="#070916"/><rect x="31" y="40" width="27" height="1" fill="#070916"/><rect x="31" y="41" width="27" height="1" fill="#070916"/><rect x="32" y="42" width="25" height="1" fill="#070916"/><rect x="32" y="43" width="25" height="1" fill="#070916"/><rect x="33" y="44" width="23" height="1" fill="#070916"/><rect x="34" y="45" width="21" height="1" fill="#070916"/><rect x="35" y="46" width="19" height="1" fill="#070916"/><rect x="37" y="47" width="15" height="1" fill="#070916"/><rect x="39" y="48" width="11" height="1" fill="#070916"/><rect x="44" y="49" width="1" height="1" fill="#070916"/><g id="planet-stars"><rect x="42" y="28" width="1" height="1" fill="#5ce1e6"/><rect x="39" y="29" width="7" height="1" fill="#5ce1e6"/><rect x="37" y="30" width="11" height="1" fill="#5ce1e6"/><rect x="36" y="31" width="13" height="1" fill="#5ce1e6"/><rect x="36" y="32" width="13" height="1" fill="#5ce1e6"/><rect x="35" y="33" width="15" height="1" fill="#5ce1e6"/><rect x="35" y="34" width="15" height="1" fill="#5ce1e6"/><rect x="35" y="35" width="15" height="1" fill="#5ce1e6"/><rect x="34" y="36" width="17" height="1" fill="#5ce1e6"/><rect x="35" y="37" width="15" height="1" fill="#5ce1e6"/><rect x="35" y="38" width="15" height="1" fill="#5ce1e6"/><rect x="35" y="39" width="15" height="1" fill="#5ce1e6"/><rect x="36" y="40" width="13" height="1" fill="#5ce1e6"/><rect x="36" y="41" width="13" height="1" fill="#5ce1e6"/><rect x="37" y="42" width="11" height="1" fill="#5ce1e6"/><rect x="39" y="43" width="7" height="1" fill="#5ce1e6"/><rect x="42" y="44" width="1" height="1" fill="#5ce1e6"/><rect x="42" y="29" width="1" height="1" fill="url(#d_2a1a4a_2b8d94_hstripe)"/><rect x="39" y="30" width="7" height="1" fill="url(#d_2a1a4a_2b8d94_hstripe)"/><rect x="38" y="31" width="9" height="1" fill="url(#d_2a1a4a_2b8d94_hstripe)"/><rect x="37" y="32" width="11" height="1" fill="url(#d_2a1a4a_2b8d94_hstripe)"/><rect x="36" y="33" width="13" height="1" fill="url(#d_2a1a4a_2b8d94_hstripe)"/><rect x="36" y="34" width="13" height="1" fill="url(#d_2a1a4a_2b8d94_hstripe)"/><rect x="36" y="35" width="13" height="1" fill="url(#d_2a1a4a_2b8d94_hstripe)"/><rect x="35" y="36" width="15" height="1" fill="url(#d_2a1a4a_2b8d94_hstripe)"/><rect x="36" y="37" width="13" height="1" fill="url(#d_2a1a4a_2b8d94_hstripe)"/><rect x="36" y="38" width="13" height="1" fill="url(#d_2a1a4a_2b8d94_hstripe)"/><rect x="36" y="39" width="13" height="1" fill="url(#d_2a1a4a_2b8d94_hstripe)"/><rect x="37" y="40" width="11" height="1" fill="url(#d_2a1a4a_2b8d94_hstripe)"/><rect x="38" y="41" width="9" height="1" fill="url(#d_2a1a4a_2b8d94_hstripe)"/><rect x="39" y="42" width="7" height="1" fill="url(#d_2a1a4a_2b8d94_hstripe)"/><rect x="42" y="43" width="1" height="1" fill="url(#d_2a1a4a_2b8d94_hstripe)"/><rect x="35" y="25" width="1" height="1" fill="#f1f5f9"/><rect x="51" y="27" width="1" height="1" fill="#f1f5f9"/><rect x="48" y="43" width="1" height="1" fill="#5ce1e6"/></g><rect x="187" y="29" width="68" height="60" fill="#020308"/><rect x="186" y="28" width="68" height="60" fill="#1b2a52"/><rect x="187" y="29" width="66" height="58" fill="#070916"/><rect x="187" y="29" width="66" height="1" fill="#2b8d94"/><rect x="155" y="29" width="32" height="60" fill="#020308"/><rect x="154" y="28" width="32" height="60" fill="#1b2a52"/><rect x="155" y="29" width="30" height="58" fill="#0b1226"/><rect x="161" y="35" width="1" height="1" fill="#e8b856"/><rect x="160" y="37" width="4" height="6" fill="#f1f5f9"/><rect x="166" y="35" width="1" height="1" fill="#e8b856"/><rect x="165" y="37" width="4" height="6" fill="#f1f5f9"/><rect x="171" y="35" width="1" height="1" fill="#e8b856"/><rect x="170" y="37" width="4" height="6" fill="#f1f5f9"/><rect x="176" y="35" width="1" height="1" fill="#e8b856"/><rect x="175" y="37" width="4" height="6" fill="#f1f5f9"/><rect x="181" y="35" width="1" height="1" fill="#e8b856"/><rect x="180" y="37" width="4" height="6" fill="#f1f5f9"/><rect x="192" y="32" width="1" height="52" fill="#5ce1e6"/><rect x="197" y="32" width="1" height="52" fill="#3e276b"/><rect x="202" y="32" width="1" height="52" fill="#a87e2c"/><rect x="207" y="32" width="1" height="52" fill="#1b2a52"/><rect x="212" y="32" width="1" height="52" fill="#5ce1e6"/><rect x="217" y="32" width="1" height="52" fill="#3e276b"/><rect x="222" y="32" width="1" height="52" fill="#a87e2c"/><rect x="227" y="32" width="1" height="52" fill="#1b2a52"/><rect x="232" y="32" width="1" height="52" fill="#5ce1e6"/><rect x="237" y="32" width="1" height="52" fill="#3e276b"/><rect x="242" y="32" width="1" height="52" fill="#a87e2c"/><rect x="247" y="32" width="1" height="52" fill="#1b2a52"/><rect x="222" y="32" width="1" height="22" fill="#e84a5f"/><rect x="222" y="62" width="1" height="22" fill="#e84a5f"/><rect x="254" y="46" width="10" height="10" fill="#1b2a52"/><rect x="255" y="47" width="8" height="8" fill="#070916"/><g id="cooling-fan"><rect x="256" y="48" width="1" height="1" fill="#94a3b8"/><rect x="257" y="49" width="1" height="1" fill="#94a3b8"/><rect x="258" y="50" width="1" height="1" fill="#94a3b8"/><rect x="259" y="51" width="1" height="1" fill="#94a3b8"/><rect x="260" y="52" width="1" height="1" fill="#94a3b8"/><rect x="261" y="53" width="1" height="1" fill="#94a3b8"/><rect x="262" y="54" width="1" height="1" fill="#94a3b8"/><rect x="262" y="48" width="1" height="1" fill="#94a3b8"/><rect x="261" y="49" width="1" height="1" fill="#94a3b8"/><rect x="260" y="50" width="1" height="1" fill="#94a3b8"/><rect x="259" y="51" width="1" height="1" fill="#94a3b8"/><rect x="258" y="52" width="1" height="1" fill="#94a3b8"/><rect x="257" y="53" width="1" height="1" fill="#94a3b8"/><rect x="256" y="54" width="1" height="1" fill="#94a3b8"/></g><g id="cabinet-leds"><g id="c-led1"><rect x="190" y="82" width="2" height="2" fill="#e84a5f"/></g><g id="c-led2"><rect x="196" y="82" width="2" height="2" fill="#e8b856"/></g><g id="c-led3"><rect x="202" y="82" width="2" height="2" fill="#e84a5f"/></g><g id="c-led4"><rect x="208" y="82" width="2" height="2" fill="#5ce1e6"/></g><rect x="214" y="82" width="2" height="2" fill="#1e293b"/><rect x="220" y="82" width="2" height="2" fill="#8ef632"/></g><g id="fray-sparks"><rect x="221" y="55" width="1" height="1" fill="#e84a5f"/><rect x="224" y="57" width="1" height="1" fill="#e8b856"/><rect x="220" y="58" width="1" height="1" fill="#f1f5f9"/></g><g id="cable-sway"><rect x="60" y="6" width="4" height="2" fill="#2a1a4a"/><rect x="60" y="8" width="1" height="1" fill="#2b8d94"/><rect x="64" y="6" width="4" height="2" fill="#2a1a4a"/><rect x="64" y="8" width="1" height="1" fill="#2b8d94"/><rect x="68" y="6" width="4" height="2" fill="#2a1a4a"/><rect x="68" y="8" width="1" height="1" fill="#2b8d94"/><rect x="72" y="6" width="4" height="2" fill="#2a1a4a"/><rect x="72" y="8" width="1" height="1" fill="#2b8d94"/><rect x="76" y="7" width="4" height="2" fill="#2a1a4a"/><rect x="76" y="9" width="1" height="1" fill="#2b8d94"/><rect x="80" y="7" width="4" height="2" fill="#2a1a4a"/><rect x="80" y="9" width="1" height="1" fill="#2b8d94"/><rect x="84" y="7" width="4" height="2" fill="#2a1a4a"/><rect x="84" y="9" width="1" height="1" fill="#2b8d94"/><rect x="88" y="7" width="4" height="2" fill="#2a1a4a"/><rect x="88" y="9" width="1" height="1" fill="#2b8d94"/><rect x="92" y="7" width="4" height="2" fill="#2a1a4a"/><rect x="92" y="9" width="1" height="1" fill="#2b8d94"/><rect x="96" y="8" width="4" height="2" fill="#2a1a4a"/><rect x="96" y="10" width="1" height="1" fill="#2b8d94"/><rect x="100" y="8" width="4" height="2" fill="#2a1a4a"/><rect x="100" y="10" width="1" height="1" fill="#2b8d94"/><rect x="104" y="8" width="4" height="2" fill="#2a1a4a"/><rect x="104" y="10" width="1" height="1" fill="#2b8d94"/><rect x="108" y="8" width="4" height="2" fill="#2a1a4a"/><rect x="108" y="10" width="1" height="1" fill="#2b8d94"/><rect x="112" y="8" width="4" height="2" fill="#2a1a4a"/><rect x="112" y="10" width="1" height="1" fill="#2b8d94"/><rect x="116" y="8" width="4" height="2" fill="#2a1a4a"/><rect x="116" y="10" width="1" height="1" fill="#2b8d94"/><rect x="120" y="9" width="4" height="2" fill="#2a1a4a"/><rect x="120" y="11" width="1" height="1" fill="#2b8d94"/><rect x="124" y="9" width="4" height="2" fill="#2a1a4a"/><rect x="124" y="11" width="1" height="1" fill="#2b8d94"/><rect x="128" y="9" width="4" height="2" fill="#2a1a4a"/><rect x="128" y="11" width="1" height="1" fill="#2b8d94"/><rect x="132" y="9" width="4" height="2" fill="#2a1a4a"/><rect x="132" y="11" width="1" height="1" fill="#2b8d94"/><rect x="136" y="9" width="4" height="2" fill="#2a1a4a"/><rect x="136" y="11" width="1" height="1" fill="#2b8d94"/><rect x="140" y="9" width="4" height="2" fill="#2a1a4a"/><rect x="140" y="11" width="1" height="1" fill="#2b8d94"/><rect x="144" y="9" width="4" height="2" fill="#2a1a4a"/><rect x="144" y="11" width="1" height="1" fill="#2b8d94"/><rect x="148" y="9" width="4" height="2" fill="#2a1a4a"/><rect x="148" y="11" width="1" height="1" fill="#2b8d94"/><rect x="152" y="9" width="4" height="2" fill="#2a1a4a"/><rect x="152" y="11" width="1" height="1" fill="#2b8d94"/><rect x="156" y="9" width="4" height="2" fill="#2a1a4a"/><rect x="156" y="11" width="1" height="1" fill="#2b8d94"/><rect x="160" y="9" width="4" height="2" fill="#2a1a4a"/><rect x="160" y="11" width="1" height="1" fill="#2b8d94"/><rect x="164" y="9" width="4" height="2" fill="#2a1a4a"/><rect x="164" y="11" width="1" height="1" fill="#2b8d94"/><rect x="168" y="9" width="4" height="2" fill="#2a1a4a"/><rect x="168" y="11" width="1" height="1" fill="#2b8d94"/><rect x="172" y="9" width="4" height="2" fill="#2a1a4a"/><rect x="172" y="11" width="1" height="1" fill="#2b8d94"/><rect x="176" y="9" width="4" height="2" fill="#2a1a4a"/><rect x="176" y="11" width="1" height="1" fill="#2b8d94"/><rect x="180" y="9" width="4" height="2" fill="#2a1a4a"/><rect x="180" y="11" width="1" height="1" fill="#2b8d94"/><rect x="184" y="9" width="4" height="2" fill="#2a1a4a"/><rect x="184" y="11" width="1" height="1" fill="#2b8d94"/><rect x="188" y="9" width="4" height="2" fill="#2a1a4a"/><rect x="188" y="11" width="1" height="1" fill="#2b8d94"/><rect x="192" y="9" width="4" height="2" fill="#2a1a4a"/><rect x="192" y="11" width="1" height="1" fill="#2b8d94"/><rect x="196" y="9" width="4" height="2" fill="#2a1a4a"/><rect x="196" y="11" width="1" height="1" fill="#2b8d94"/><rect x="200" y="9" width="4" height="2" fill="#2a1a4a"/><rect x="200" y="11" width="1" height="1" fill="#2b8d94"/><rect x="204" y="9" width="4" height="2" fill="#2a1a4a"/><rect x="204" y="11" width="1" height="1" fill="#2b8d94"/><rect x="208" y="9" width="4" height="2" fill="#2a1a4a"/><rect x="208" y="11" width="1" height="1" fill="#2b8d94"/><rect x="212" y="9" width="4" height="2" fill="#2a1a4a"/><rect x="212" y="11" width="1" height="1" fill="#2b8d94"/><rect x="216" y="9" width="4" height="2" fill="#2a1a4a"/><rect x="216" y="11" width="1" height="1" fill="#2b8d94"/><rect x="220" y="9" width="4" height="2" fill="#2a1a4a"/><rect x="220" y="11" width="1" height="1" fill="#2b8d94"/><rect x="224" y="9" width="4" height="2" fill="#2a1a4a"/><rect x="224" y="11" width="1" height="1" fill="#2b8d94"/><rect x="228" y="9" width="4" height="2" fill="#2a1a4a"/><rect x="228" y="11" width="1" height="1" fill="#2b8d94"/><rect x="232" y="9" width="4" height="2" fill="#2a1a4a"/><rect x="232" y="11" width="1" height="1" fill="#2b8d94"/><rect x="236" y="8" width="4" height="2" fill="#2a1a4a"/><rect x="236" y="10" width="1" height="1" fill="#2b8d94"/><rect x="240" y="8" width="4" height="2" fill="#2a1a4a"/><rect x="240" y="10" width="1" height="1" fill="#2b8d94"/><rect x="244" y="8" width="4" height="2" fill="#2a1a4a"/><rect x="244" y="10" width="1" height="1" fill="#2b8d94"/><rect x="248" y="8" width="4" height="2" fill="#2a1a4a"/><rect x="248" y="10" width="1" height="1" fill="#2b8d94"/><rect x="252" y="8" width="4" height="2" fill="#2a1a4a"/><rect x="252" y="10" width="1" height="1" fill="#2b8d94"/><rect x="256" y="8" width="4" height="2" fill="#2a1a4a"/><rect x="256" y="10" width="1" height="1" fill="#2b8d94"/><rect x="260" y="7" width="4" height="2" fill="#2a1a4a"/><rect x="260" y="9" width="1" height="1" fill="#2b8d94"/><rect x="264" y="7" width="4" height="2" fill="#2a1a4a"/><rect x="264" y="9" width="1" height="1" fill="#2b8d94"/><rect x="268" y="7" width="4" height="2" fill="#2a1a4a"/><rect x="268" y="9" width="1" height="1" fill="#2b8d94"/><rect x="272" y="7" width="4" height="2" fill="#2a1a4a"/><rect x="272" y="9" width="1" height="1" fill="#2b8d94"/><rect x="276" y="6" width="4" height="2" fill="#2a1a4a"/><rect x="276" y="8" width="1" height="1" fill="#2b8d94"/><rect x="280" y="6" width="4" height="2" fill="#2a1a4a"/><rect x="280" y="8" width="1" height="1" fill="#2b8d94"/><rect x="284" y="6" width="4" height="2" fill="#2a1a4a"/><rect x="284" y="8" width="1" height="1" fill="#2b8d94"/><rect x="288" y="6" width="4" height="2" fill="#2a1a4a"/><rect x="288" y="8" width="1" height="1" fill="#2b8d94"/></g><g id="wrench-glint"><rect x="198" y="108" width="4" height="4" fill="#e8b856"/><rect x="199" y="107" width="4" height="4" fill="#e8b856"/><rect x="199" y="106" width="4" height="4" fill="#e8b856"/><rect x="200" y="105" width="4" height="4" fill="#e8b856"/><rect x="200" y="104" width="4" height="4" fill="#e8b856"/><rect x="201" y="103" width="4" height="4" fill="#e8b856"/><rect x="201" y="102" width="4" height="4" fill="#e8b856"/><rect x="202" y="101" width="4" height="4" fill="#e8b856"/><rect x="202" y="100" width="4" height="4" fill="#e8b856"/><rect x="203" y="99" width="4" height="4" fill="#e8b856"/><rect x="203" y="98" width="4" height="4" fill="#e8b856"/><rect x="204" y="97" width="4" height="4" fill="#e8b856"/><rect x="204" y="96" width="4" height="4" fill="#e8b856"/><rect x="205" y="95" width="4" height="4" fill="#e8b856"/><rect x="205" y="94" width="4" height="4" fill="#e8b856"/><rect x="206" y="93" width="4" height="4" fill="#e8b856"/><rect x="206" y="92" width="4" height="4" fill="#e8b856"/><rect x="207" y="91" width="4" height="4" fill="#e8b856"/><rect x="207" y="90" width="4" height="4" fill="#e8b856"/><rect x="208" y="89" width="4" height="4" fill="#e8b856"/><rect x="208" y="88" width="4" height="4" fill="#e8b856"/><rect x="209" y="87" width="4" height="4" fill="#e8b856"/><rect x="209" y="86" width="4" height="4" fill="#e8b856"/><rect x="210" y="85" width="4" height="4" fill="#e8b856"/><rect x="210" y="84" width="4" height="4" fill="#e8b856"/><rect x="211" y="83" width="4" height="4" fill="#e8b856"/><rect x="212" y="82" width="4" height="4" fill="#e8b856"/><rect x="212" y="81" width="4" height="4" fill="#e8b856"/><rect x="213" y="80" width="4" height="4" fill="#e8b856"/><rect x="213" y="79" width="4" height="4" fill="#e8b856"/><rect x="214" y="78" width="4" height="4" fill="#e8b856"/><rect x="214" y="77" width="4" height="4" fill="#e8b856"/><rect x="215" y="76" width="4" height="4" fill="#e8b856"/><rect x="215" y="75" width="4" height="4" fill="#e8b856"/><rect x="216" y="74" width="4" height="4" fill="#e8b856"/><rect x="216" y="73" width="4" height="4" fill="#e8b856"/><rect x="217" y="72" width="4" height="4" fill="#e8b856"/><rect x="217" y="71" width="4" height="4" fill="#e8b856"/><rect x="218" y="70" width="4" height="4" fill="#e8b856"/><rect x="218" y="69" width="4" height="4" fill="#e8b856"/><rect x="219" y="68" width="4" height="4" fill="#e8b856"/><rect x="219" y="67" width="4" height="4" fill="#e8b856"/><rect x="220" y="66" width="4" height="4" fill="#e8b856"/><rect x="220" y="65" width="4" height="4" fill="#e8b856"/><rect x="221" y="64" width="4" height="4" fill="#e8b856"/><rect x="221" y="63" width="4" height="4" fill="#e8b856"/><rect x="222" y="62" width="4" height="4" fill="#e8b856"/><rect x="222" y="61" width="4" height="4" fill="#e8b856"/><rect x="223" y="60" width="4" height="4" fill="#e8b856"/><rect x="223" y="59" width="4" height="4" fill="#e8b856"/><rect x="224" y="58" width="4" height="4" fill="#e8b856"/><rect x="199" y="108" width="2" height="2" fill="#94a3b8"/><rect x="200" y="107" width="2" height="2" fill="#94a3b8"/><rect x="200" y="106" width="2" height="2" fill="#94a3b8"/><rect x="201" y="105" width="2" height="2" fill="#94a3b8"/><rect x="201" y="104" width="2" height="2" fill="#94a3b8"/><rect x="202" y="103" width="2" height="2" fill="#94a3b8"/><rect x="202" y="102" width="2" height="2" fill="#94a3b8"/><rect x="203" y="101" width="2" height="2" fill="#94a3b8"/><rect x="203" y="100" width="2" height="2" fill="#94a3b8"/><rect x="204" y="99" width="2" height="2" fill="#94a3b8"/><rect x="204" y="98" width="2" height="2" fill="#94a3b8"/><rect x="205" y="97" width="2" height="2" fill="#94a3b8"/><rect x="205" y="96" width="2" height="2" fill="#94a3b8"/><rect x="206" y="95" width="2" height="2" fill="#94a3b8"/><rect x="206" y="94" width="2" height="2" fill="#94a3b8"/><rect x="207" y="93" width="2" height="2" fill="#94a3b8"/><rect x="207" y="92" width="2" height="2" fill="#94a3b8"/><rect x="208" y="91" width="2" height="2" fill="#94a3b8"/><rect x="208" y="90" width="2" height="2" fill="#94a3b8"/><rect x="209" y="89" width="2" height="2" fill="#94a3b8"/><rect x="209" y="88" width="2" height="2" fill="#94a3b8"/><rect x="210" y="87" width="2" height="2" fill="#94a3b8"/><rect x="210" y="86" width="2" height="2" fill="#94a3b8"/><rect x="211" y="85" width="2" height="2" fill="#94a3b8"/><rect x="211" y="84" width="2" height="2" fill="#94a3b8"/><rect x="212" y="83" width="2" height="2" fill="#94a3b8"/><rect x="213" y="82" width="2" height="2" fill="#94a3b8"/><rect x="213" y="81" width="2" height="2" fill="#94a3b8"/><rect x="214" y="80" width="2" height="2" fill="#94a3b8"/><rect x="214" y="79" width="2" height="2" fill="#94a3b8"/><rect x="215" y="78" width="2" height="2" fill="#94a3b8"/><rect x="215" y="77" width="2" height="2" fill="#94a3b8"/><rect x="216" y="76" width="2" height="2" fill="#94a3b8"/><rect x="216" y="75" width="2" height="2" fill="#94a3b8"/><rect x="217" y="74" width="2" height="2" fill="#94a3b8"/><rect x="217" y="73" width="2" height="2" fill="#94a3b8"/><rect x="218" y="72" width="2" height="2" fill="#94a3b8"/><rect x="218" y="71" width="2" height="2" fill="#94a3b8"/><rect x="219" y="70" width="2" height="2" fill="#94a3b8"/><rect x="219" y="69" width="2" height="2" fill="#94a3b8"/><rect x="220" y="68" width="2" height="2" fill="#94a3b8"/><rect x="220" y="67" width="2" height="2" fill="#94a3b8"/><rect x="221" y="66" width="2" height="2" fill="#94a3b8"/><rect x="221" y="65" width="2" height="2" fill="#94a3b8"/><rect x="222" y="64" width="2" height="2" fill="#94a3b8"/><rect x="222" y="63" width="2" height="2" fill="#94a3b8"/><rect x="223" y="62" width="2" height="2" fill="#94a3b8"/><rect x="223" y="61" width="2" height="2" fill="#94a3b8"/><rect x="224" y="60" width="2" height="2" fill="#94a3b8"/><rect x="224" y="59" width="2" height="2" fill="#94a3b8"/><rect x="225" y="58" width="2" height="2" fill="#94a3b8"/><rect x="222" y="48" width="10" height="10" fill="#94a3b8"/><rect x="225" y="50" width="4" height="5" fill="#070916"/><rect x="214" y="78" width="1" height="1" fill="#f1f5f9"/></g><rect x="180" y="114" width="136" height="12" fill="#101a36"/><rect x="180" y="114" width="136" height="1" fill="#1b2a52"/><rect x="192" y="108" width="12" height="3" fill="#94a3b8"/><rect x="204" y="109" width="4" height="1" fill="#e84a5f"/><rect x="218" y="106" width="6" height="8" fill="#f1f5f9"/><rect x="237" y="99" width="28" height="16" fill="#020308"/><rect x="236" y="98" width="28" height="16" fill="#1b2a52"/><rect x="237" y="99" width="26" height="14" fill="#070916"/><rect x="239" y="101" width="16" height="10" fill="#0b1226"/><g id="oscilloscope"><rect x="240" y="106" width="4" height="1" fill="#8ef632"/><rect x="244" y="106" width="1" height="1" fill="#8ef632"/><rect x="245" y="105" width="1" height="1" fill="#8ef632"/><rect x="246" y="104" width="1" height="1" fill="#8ef632"/><rect x="247" y="103" width="1" height="1" fill="#8ef632"/><rect x="247" y="103" width="1" height="1" fill="#8ef632"/><rect x="248" y="104" width="1" height="1" fill="#8ef632"/><rect x="248" y="105" width="1" height="1" fill="#8ef632"/><rect x="249" y="106" width="1" height="1" fill="#8ef632"/><rect x="249" y="107" width="1" height="1" fill="#8ef632"/><rect x="250" y="108" width="1" height="1" fill="#8ef632"/><rect x="250" y="106" width="4" height="1" fill="#8ef632"/></g><g id="solder-smoke"><rect x="206" y="105" width="1" height="1" fill="#94a3b8"/><rect x="207" y="102" width="1" height="1" fill="#475569"/><rect x="205" y="99" width="1" height="1" fill="#94a3b8"/></g><g id="mug-steam"><rect x="220" y="103" width="1" height="1" fill="#94a3b8"/><rect x="222" y="100" width="1" height="1" fill="#475569"/></g><g id="lamp-flicker"><rect x="160" y="0" width="1" height="12" fill="#475569"/><rect x="157" y="12" width="7" height="2" fill="#1b2a52"/><rect x="155" y="14" width="11" height="2" fill="#e8b856"/><rect x="158" y="16" width="5" height="1" fill="#f1f5f9"/></g><g id="drone-eye"><rect x="280" y="134" width="18" height="12" fill="#0b1226"/><rect x="284" y="137" width="8" height="6" fill="#070916"/><rect id="d-eye-px" x="287" y="139" width="3" height="2" fill="#5ce1e6"/></g><g id="dust"><g id="dust-a"><rect x="69" y="17" width="1" height="1" fill="#94a3b8" opacity="0.55"/><rect x="290" y="13" width="1" height="1" fill="#94a3b8" opacity="0.55"/><rect x="227" y="80" width="1" height="1" fill="#94a3b8" opacity="0.55"/><rect x="297" y="163" width="1" height="1" fill="#94a3b8" opacity="0.55"/><rect x="44" y="81" width="1" height="1" fill="#94a3b8" opacity="0.55"/></g><g id="dust-b"><rect x="263" y="35" width="1" height="1" fill="#94a3b8" opacity="0.55"/><rect x="112" y="60" width="1" height="1" fill="#94a3b8" opacity="0.55"/><rect x="302" y="23" width="1" height="1" fill="#94a3b8" opacity="0.55"/><rect x="124" y="31" width="1" height="1" fill="#94a3b8" opacity="0.55"/><rect x="243" y="121" width="1" height="1" fill="#94a3b8" opacity="0.55"/></g></g></svg>
+    <div class="copy-scrim" aria-hidden="true"></div>
+    <div class="text-layer zone-bottom accent-coral" data-scene="wrench" data-start="40.08" data-end="52.32"><h1 class="title" data-t="40.13">THE WRENCH</h1><div class="line" data-t="46.85"><span class="w" data-t="46.85">WHACKING</span> <span class="w acc" data-t="47.32">RANDOM</span> <span class="w" data-t="47.79">WIRES</span></div><div class="line" data-t="49.59"><span class="w" data-t="49.59">THEN</span> <span class="w" data-t="49.79">WAITING</span> <span class="w" data-t="50.18">FIVE</span> <span class="w" data-t="50.37">YEARS</span></div><div class="line" data-t="50.57"><span class="w" data-t="50.57">TO</span> <span class="w" data-t="50.76">SEE</span> <span class="w" data-t="50.96">IF</span> <span class="w" data-t="51.15">THE</span> <span class="w" data-t="51.35">LIGHTS</span> <span class="w" data-t="51.54">STOP</span> <span class="w" data-t="51.74">FLICKERING</span></div></div>
+  </div>
+</div>
+<div id="preview-controls">
+  <button id="btn-play" type="button">PLAY SCENE</button>
+  <button id="btn-all" type="button">SHOW ALL</button>
+</div>
+<script>
+(function() {
+  const stage = document.getElementById('stage');
+  const layer = document.querySelector('.text-layer');
+  const tStart = parseFloat(layer.dataset.start);
+  const tEnd = parseFloat(layer.dataset.end);
+  const btnPlay = document.getElementById('btn-play');
+  const btnAll = document.getElementById('btn-all');
+  let rafId = null;
+
+  function fitStage() {
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const s = Math.min(vw / 1600, vh / 900);
+    stage.style.transform = 'scale(' + s + ')';
+  }
+  window.addEventListener('resize', fitStage);
+  fitStage();
+
+  function resetAnimations() {
+    const svg = document.getElementById('scene-svg');
+    if (svg) {
+      svg.style.display = 'none';
+      void svg.offsetWidth;
+      svg.style.display = 'block';
+    }
+    const back = document.getElementById('card-backdrop');
+    if (back) {
+      back.style.display = 'none';
+      void back.offsetWidth;
+      back.style.display = 'block';
+    }
+  }
+
+  function updateAt(absT) {
+    document.querySelectorAll('.big-wrap, .line, .cite').forEach(el => {
+      const dt = parseFloat(el.dataset.t);
+      el.classList.toggle('visible', absT >= dt);
+    });
+    document.querySelectorAll('.big-val, .big-unit, .cite, .w').forEach(el => {
+      const dt = parseFloat(el.dataset.t);
+      el.classList.toggle('lit', absT >= dt);
+    });
+    document.querySelectorAll('.w.strike').forEach(el => {
+      const st = parseFloat(el.dataset.strikeT || '999999');
+      el.classList.toggle('struck', absT >= st);
+    });
+  }
+
+  function showAll() {
+    if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+    stage.classList.add('show-all');
+    btnAll.classList.add('active');
+    btnPlay.classList.remove('active');
+    updateAt(999999);
+  }
+
+  function playScene() {
+    if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+    stage.classList.remove('show-all');
+    btnPlay.classList.add('active');
+    btnAll.classList.remove('active');
+    resetAnimations();
+    const t0 = performance.now();
+    const durMs = (tEnd - tStart) * 1000;
+    function tick(now) {
+      const elapsed = now - t0;
+      const absT = tStart + elapsed / 1000;
+      updateAt(absT);
+      if (elapsed < durMs) {
+        rafId = requestAnimationFrame(tick);
+      }
+    }
+    updateAt(tStart);
+    rafId = requestAnimationFrame(tick);
+  }
+
+  btnPlay.addEventListener('click', playScene);
+  btnAll.addEventListener('click', showAll);
+
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('all') === '1') {
+    showAll();
+  } else {
+    playScene();
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+# rendered output
+*.mp4
+*.mkv
+output/render-*
+
+# duplicate narration WAV; the player uses player/audio.wav
+audio/audio.wav
+audio/preview/
+
+# python / editor
+__pycache__/
+*.pyc
+.DS_Store

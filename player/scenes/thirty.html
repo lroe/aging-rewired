@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<style id="player-embed-fonts">
+@font-face{font-family:'Silkscreen';src:url('../assets/fonts/Silkscreen-Regular.ttf') format('truetype');font-weight:400;font-display:block}
+@font-face{font-family:'Silkscreen';src:url('../assets/fonts/Silkscreen-Bold.ttf') format('truetype');font-weight:700;font-display:block}
+@font-face{font-family:'VT323';src:url('../assets/fonts/VT323-Regular.ttf') format('truetype');font-weight:400;font-display:block}
+#preview-controls{display:none!important}
+html.embed,html.embed body{background:#070916}
+</style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>04 — THIRTY</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; border-radius: 0; }
+html, body {
+  width: 100%; height: 100%;
+  background: #020308;
+  overflow: hidden;
+  font-family: 'Silkscreen', 'Courier New', ui-monospace, monospace;
+  color: #f1f5f9;
+}
+#viewport {
+  position: fixed; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  background: #020308;
+}
+#stage {
+  position: relative;
+  width: 1600px; height: 900px;
+  background: #070916;
+  overflow: hidden;
+  transform-origin: center center;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  flex-shrink: 0;
+}
+#scene-svg {
+  position: absolute; inset: 0;
+  width: 1600px; height: 900px;
+  display: block;
+}
+.copy-scrim {
+  position: absolute; left: 0; bottom: 0;
+  width: 960px; height: 470px;
+  pointer-events: none; z-index: 5;
+  background: linear-gradient(15deg, rgba(7,9,22,0.88) 0%, rgba(7,9,22,0.72) 48%, rgba(7,9,22,0) 86%);
+}
+.text-layer {
+  position: absolute; z-index: 10;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+.text-layer.zone-bottom {
+  left: 68px; bottom: 56px;
+  max-width: 820px;
+  text-align: left;
+}
+.text-layer.zone-center {
+  left: 50%; top: 48%;
+  transform: translate(-50%, -50%);
+  width: 1260px;
+  text-align: center;
+  display: flex; flex-direction: column; align-items: center;
+}
+.accent-cyan { --acc: #5ce1e6; --acc-dim: #2b8d94; }
+.accent-gold { --acc: #e8b856; --acc-dim: #a87e2c; }
+.accent-lime { --acc: #8ef632; --acc-dim: #519e1a; }
+.accent-coral { --acc: #e84a5f; --acc-dim: #9e2838; }
+
+.title {
+  font-family: 'Silkscreen', 'Courier New', monospace;
+  font-size: 60px; line-height: 1.08;
+  font-weight: 700; letter-spacing: 2px;
+  color: #f1f5f9;
+  text-shadow: 4px 4px 0 #020308;
+  margin-bottom: 18px;
+  position: relative;
+  display: inline-block;
+  padding-bottom: 10px;
+}
+.title::after {
+  content: "";
+  display: block;
+  position: absolute; left: 0; bottom: 0;
+  width: 100%; height: 4px;
+  background: var(--acc);
+  
+}
+.zone-center .title {
+  margin-bottom: 24px;
+}
+.big-wrap {
+  margin-bottom: 22px;
+  opacity: 0; visibility: hidden;
+}
+.big-wrap.visible, .show-all .big-wrap {
+  opacity: 1; visibility: visible;
+}
+.big-val {
+  font-family: 'VT323', 'Silkscreen', monospace;
+  font-size: 152px; line-height: 0.88;
+  color: rgba(241,245,249,0.28);
+  text-shadow: 4px 4px 0 #020308;
+  letter-spacing: 3px;
+}
+.big-val.lit, .show-all .big-val {
+  color: var(--acc);
+}
+.big-unit {
+  font-family: 'Silkscreen', 'Courier New', monospace;
+  font-size: 20px; line-height: 1.3;
+  letter-spacing: 2px;
+  color: rgba(241,245,249,0.28);
+  text-shadow: 4px 4px 0 #020308;
+  margin-top: 6px;
+}
+.big-unit.lit, .show-all .big-unit {
+  color: #f1f5f9;
+}
+.line {
+  font-family: 'Silkscreen', 'Courier New', monospace;
+  font-size: 34px; line-height: 1.32;
+  letter-spacing: 1px;
+  margin-bottom: 8px;
+  opacity: 0; visibility: hidden;
+  text-shadow: 4px 4px 0 #020308;
+}
+.line.visible, .show-all .line {
+  opacity: 1; visibility: visible;
+}
+.w {
+  color: rgba(241,245,249,0.26);
+  position: relative;
+  display: inline-block;
+}
+.w.lit, .show-all .w {
+  color: #f1f5f9;
+}
+.w.acc.lit, .show-all .w.acc {
+  color: var(--acc);
+}
+.line-accent-coral .w.lit, .show-all .line-accent-coral .w {
+  color: #e84a5f;
+}
+.line-accent-gold .w.lit, .show-all .line-accent-gold .w {
+  color: #e8b856;
+}
+.w.strike.struck::after, .show-all .w.strike::after {
+  content: "";
+  position: absolute; left: -2px; right: -2px; top: 50%;
+  height: 4px; margin-top: -2px;
+  background: #e84a5f;
+  box-shadow: 2px 2px 0 #020308;
+}
+.cite {
+  font-family: 'Silkscreen', 'Courier New', monospace;
+  font-size: 16px; letter-spacing: 2px;
+  color: rgba(241,245,249,0.28);
+  text-shadow: 4px 4px 0 #020308;
+  margin-top: 18px;
+  opacity: 0; visibility: hidden;
+}
+.cite.visible, .show-all .cite {
+  opacity: 1; visibility: visible;
+}
+.cite.lit, .show-all .cite {
+  color: var(--acc);
+}
+.caret {
+  display: inline-block;
+  width: 10px; height: 28px;
+  background: var(--acc);
+  margin-left: 10px;
+  vertical-align: -3px;
+  animation: caretBlink 0.8s steps(1) infinite;
+}
+@keyframes caretBlink {
+  0%,49% { opacity: 1; }
+  50%,100% { opacity: 0; }
+}
+@keyframes titleUnderline {
+  0%,49% { background: var(--acc); }
+  50%,100% { background: var(--acc-dim); }
+}
+
+/* Preview Controls */
+#preview-controls {
+  position: fixed; top: 14px; right: 14px; z-index: 999;
+  display: flex; gap: 8px;
+}
+#preview-controls button {
+  font-family: 'Silkscreen', 'Courier New', monospace;
+  font-size: 12px; letter-spacing: 1px;
+  padding: 8px 12px;
+  background: #101a36; color: #f1f5f9;
+  border: 2px solid #5ce1e6;
+  box-shadow: 3px 3px 0 #020308;
+  cursor: pointer; text-transform: uppercase;
+}
+#preview-controls button:hover { background: #1b2a52; }
+#preview-controls button.active { background: #e84a5f; color: #070916; border-color: #f1f5f9; }
+
+/* Scene-specific animations */
+@keyframes kf_door{0%,49%{opacity:0.9}50%,100%{opacity:0.45}} #door-slit{animation:kf_door 3s steps(2) infinite}
+@keyframes kf_nflt{0%,49%{transform:translateY(0px)}50%,100%{transform:translateY(-1px)}} #note-flutter{animation:kf_nflt 4s steps(2) infinite}
+@keyframes kf_smudge{0%{opacity:0.65;transform:translateX(0px)}50%{opacity:0.95;transform:translateX(-2px)}100%{opacity:0.65;transform:translateX(0px)}} #smudge-creep{animation:kf_smudge 6s steps(3) infinite}
+@keyframes kf_clk{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}} #clock-hand{transform-box:fill-box;transform-origin:206px 16px;animation:kf_clk 12s steps(12) infinite}
+
+@keyframes kf_walk{0%,49%{transform:translateY(0px)}50%,100%{transform:translateY(-1px)}}
+#crew-walk{animation:kf_walk 1.2s steps(2) infinite}
+@keyframes kf_yawn{0%,60%{transform:translateY(0px)}61%,100%{transform:translateY(-1px)}}
+#yawn{animation:kf_yawn 5s steps(2) infinite}
+
+@keyframes kf_lmp{0%,92%{opacity:1}95%{opacity:0.65}100%{opacity:1}} #lamp-flicker{animation:kf_lmp 4s steps(1) infinite}
+
+@keyframes kf_steam{0%{transform:translateY(0px);opacity:0.8}100%{transform:translateY(-6px);opacity:0.1}}
+#mug-steam{animation:kf_steam 3s steps(4) infinite}
+@keyframes kf_drip{0%{transform:translateY(0px);opacity:1}100%{transform:translateY(6px);opacity:0.2}}
+#ink-drip{animation:kf_drip 5s steps(3) infinite}
+
+@keyframes kf_dust_a { 0%{transform:translate(0px,0px)} 50%{transform:translate(1px,-2px)} 100%{transform:translate(0px,0px)} }
+@keyframes kf_dust_b { 0%{transform:translate(0px,0px)} 50%{transform:translate(-1px,-3px)} 100%{transform:translate(0px,0px)} }
+#dust-a { animation: kf_dust_a 7s steps(3) infinite; }
+#dust-b { animation: kf_dust_b 9s steps(3) infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; }
+}
+</style>
+</head>
+<body>
+<div id="viewport">
+  <div id="stage">
+    <svg id="scene-svg" viewBox="0 0 320 180" width="1600" height="900" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges"><defs><pattern id="d_070916_0b1226_bayer12" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="4" fill="#070916"/><rect x="0" y="0" width="1" height="1" fill="#0b1226"/><rect x="2" y="2" width="1" height="1" fill="#0b1226"/></pattern><pattern id="d_101a36_1b2a52_bayer25" width="2" height="2" patternUnits="userSpaceOnUse"><rect width="2" height="2" fill="#101a36"/><rect x="0" y="0" width="1" height="1" fill="#1b2a52"/></pattern><pattern id="d_e84a5f_2a1a4a_checker" width="2" height="2" patternUnits="userSpaceOnUse"><rect width="2" height="2" fill="#e84a5f"/><rect x="0" y="0" width="1" height="1" fill="#2a1a4a"/><rect x="1" y="1" width="1" height="1" fill="#2a1a4a"/></pattern></defs><rect x="0" y="0" width="320" height="180" fill="#070916"/><rect x="0" y="0" width="320" height="118" fill="url(#d_070916_0b1226_bayer12)" opacity="0.7"/><rect x="170" y="118" width="150" height="62" fill="#0b1226"/><rect x="170" y="118" width="150" height="1" fill="#1b2a52"/><rect x="278" y="48" width="34" height="70" fill="#020308"/><rect x="277" y="47" width="36" height="2" fill="#1b2a52"/><rect x="126" y="46" width="3" height="18" fill="#475569"/><rect x="124" y="44" width="7" height="4" fill="#94a3b8"/><rect x="151" y="33" width="112" height="60" fill="#020308"/><rect x="150" y="32" width="112" height="60" fill="#a87e2c"/><rect x="151" y="33" width="110" height="58" fill="url(#d_101a36_1b2a52_bayer25)"/><rect x="151" y="33" width="110" height="1" fill="#e8b856"/><rect x="182" y="134" width="96" height="12" fill="#101a36"/><rect x="182" y="134" width="96" height="1" fill="#1b2a52"/><rect x="194" y="127" width="6" height="7" fill="#f1f5f9"/><rect x="200" y="129" width="2" height="3" fill="#f1f5f9"/><rect x="246" y="124" width="1" height="1" fill="#2a1a4a"/><rect x="240" y="125" width="13" height="1" fill="#2a1a4a"/><rect x="238" y="126" width="17" height="1" fill="#2a1a4a"/><rect x="240" y="127" width="13" height="1" fill="#2a1a4a"/><rect x="246" y="128" width="1" height="1" fill="#2a1a4a"/><g id="door-slit"><rect x="306" y="50" width="4" height="68" fill="#5ce1e6"/></g><rect x="174" y="40" width="12" height="16" fill="#f1f5f9"/><rect x="179" y="41" width="1" height="1" fill="#e84a5f"/><rect x="176" y="44" width="8" height="1" fill="#1b2a52"/><rect x="176" y="47" width="7" height="1" fill="#94a3b8"/><rect x="176" y="50" width="6" height="1" fill="#94a3b8"/><rect x="190" y="40" width="12" height="16" fill="#f1f5f9"/><rect x="195" y="41" width="1" height="1" fill="#e84a5f"/><rect x="192" y="44" width="8" height="1" fill="#1b2a52"/><rect x="192" y="47" width="7" height="1" fill="#94a3b8"/><rect x="192" y="50" width="6" height="1" fill="#94a3b8"/><rect x="222" y="40" width="12" height="16" fill="#f1f5f9"/><rect x="227" y="41" width="1" height="1" fill="#e84a5f"/><rect x="224" y="44" width="8" height="1" fill="#1b2a52"/><rect x="224" y="47" width="7" height="1" fill="#94a3b8"/><rect x="224" y="50" width="6" height="1" fill="#94a3b8"/><rect x="238" y="40" width="12" height="16" fill="#f1f5f9"/><rect x="243" y="41" width="1" height="1" fill="#e84a5f"/><rect x="240" y="44" width="8" height="1" fill="#1b2a52"/><rect x="240" y="47" width="7" height="1" fill="#94a3b8"/><rect x="240" y="50" width="6" height="1" fill="#94a3b8"/><rect x="158" y="64" width="12" height="16" fill="#f1f5f9"/><rect x="163" y="65" width="1" height="1" fill="#e84a5f"/><rect x="160" y="68" width="8" height="1" fill="#1b2a52"/><rect x="160" y="71" width="7" height="1" fill="#94a3b8"/><rect x="160" y="74" width="6" height="1" fill="#94a3b8"/><rect x="174" y="64" width="12" height="16" fill="#f1f5f9"/><rect x="179" y="65" width="1" height="1" fill="#e84a5f"/><rect x="176" y="68" width="8" height="1" fill="#1b2a52"/><rect x="176" y="71" width="7" height="1" fill="#94a3b8"/><rect x="176" y="74" width="6" height="1" fill="#94a3b8"/><rect x="206" y="64" width="12" height="16" fill="#f1f5f9"/><rect x="211" y="65" width="1" height="1" fill="#e84a5f"/><rect x="208" y="68" width="8" height="1" fill="#1b2a52"/><rect x="208" y="71" width="7" height="1" fill="#94a3b8"/><rect x="208" y="74" width="6" height="1" fill="#94a3b8"/><rect x="222" y="64" width="12" height="16" fill="#f1f5f9"/><rect x="227" y="65" width="1" height="1" fill="#e84a5f"/><rect x="224" y="68" width="8" height="1" fill="#1b2a52"/><rect x="224" y="71" width="7" height="1" fill="#94a3b8"/><rect x="224" y="74" width="6" height="1" fill="#94a3b8"/><g id="note-flutter"><rect x="158" y="40" width="12" height="16" fill="#f1f5f9"/><rect x="163" y="41" width="1" height="1" fill="#e84a5f"/><rect x="160" y="44" width="8" height="1" fill="#1b2a52"/><rect x="160" y="47" width="7" height="1" fill="#94a3b8"/><rect x="160" y="50" width="6" height="1" fill="#94a3b8"/><rect x="206" y="40" width="12" height="16" fill="#f1f5f9"/><rect x="211" y="41" width="1" height="1" fill="#e84a5f"/><rect x="208" y="44" width="8" height="1" fill="#1b2a52"/><rect x="208" y="47" width="7" height="1" fill="#94a3b8"/><rect x="208" y="50" width="6" height="1" fill="#94a3b8"/><rect x="190" y="64" width="12" height="16" fill="#f1f5f9"/><rect x="195" y="65" width="1" height="1" fill="#e84a5f"/><rect x="192" y="68" width="8" height="1" fill="#1b2a52"/><rect x="192" y="71" width="7" height="1" fill="#94a3b8"/><rect x="192" y="74" width="6" height="1" fill="#94a3b8"/><rect x="238" y="64" width="12" height="16" fill="#f1f5f9"/><rect x="243" y="65" width="1" height="1" fill="#e84a5f"/><rect x="240" y="68" width="8" height="1" fill="#1b2a52"/><rect x="240" y="71" width="7" height="1" fill="#94a3b8"/><rect x="240" y="74" width="6" height="1" fill="#94a3b8"/></g><g id="smudge-creep"><rect x="204" y="38" width="18" height="20" fill="url(#d_e84a5f_2a1a4a_checker)" opacity="0.85"/><rect x="222" y="42" width="20" height="18" fill="#9e2838" opacity="0.8"/><rect x="218" y="60" width="32" height="22" fill="url(#d_e84a5f_2a1a4a_checker)" opacity="0.85"/></g><rect x="206" y="7" width="1" height="1" fill="#1b2a52"/><rect x="202" y="8" width="9" height="1" fill="#1b2a52"/><rect x="201" y="9" width="11" height="1" fill="#1b2a52"/><rect x="200" y="10" width="13" height="1" fill="#1b2a52"/><rect x="199" y="11" width="15" height="1" fill="#1b2a52"/><rect x="198" y="12" width="17" height="1" fill="#1b2a52"/><rect x="198" y="13" width="17" height="1" fill="#1b2a52"/><rect x="198" y="14" width="17" height="1" fill="#1b2a52"/><rect x="198" y="15" width="17" height="1" fill="#1b2a52"/><rect x="197" y="16" width="19" height="1" fill="#1b2a52"/><rect x="198" y="17" width="17" height="1" fill="#1b2a52"/><rect x="198" y="18" width="17" height="1" fill="#1b2a52"/><rect x="198" y="19" width="17" height="1" fill="#1b2a52"/><rect x="198" y="20" width="17" height="1" fill="#1b2a52"/><rect x="199" y="21" width="15" height="1" fill="#1b2a52"/><rect x="200" y="22" width="13" height="1" fill="#1b2a52"/><rect x="201" y="23" width="11" height="1" fill="#1b2a52"/><rect x="202" y="24" width="9" height="1" fill="#1b2a52"/><rect x="206" y="25" width="1" height="1" fill="#1b2a52"/><rect x="206" y="8" width="1" height="1" fill="#070916"/><rect x="203" y="9" width="7" height="1" fill="#070916"/><rect x="201" y="10" width="11" height="1" fill="#070916"/><rect x="200" y="11" width="13" height="1" fill="#070916"/><rect x="200" y="12" width="13" height="1" fill="#070916"/><rect x="199" y="13" width="15" height="1" fill="#070916"/><rect x="199" y="14" width="15" height="1" fill="#070916"/><rect x="199" y="15" width="15" height="1" fill="#070916"/><rect x="198" y="16" width="17" height="1" fill="#070916"/><rect x="199" y="17" width="15" height="1" fill="#070916"/><rect x="199" y="18" width="15" height="1" fill="#070916"/><rect x="199" y="19" width="15" height="1" fill="#070916"/><rect x="200" y="20" width="13" height="1" fill="#070916"/><rect x="200" y="21" width="13" height="1" fill="#070916"/><rect x="201" y="22" width="11" height="1" fill="#070916"/><rect x="203" y="23" width="7" height="1" fill="#070916"/><rect x="206" y="24" width="1" height="1" fill="#070916"/><rect x="206" y="9" width="1" height="1" fill="#e8b856"/><rect x="213" y="16" width="1" height="1" fill="#e8b856"/><rect x="206" y="23" width="1" height="1" fill="#e8b856"/><rect x="199" y="16" width="1" height="1" fill="#e8b856"/><rect x="206" y="16" width="1" height="1" fill="#f1f5f9"/><rect x="206" y="16" width="4" height="1" fill="#e84a5f"/><g id="clock-hand"><rect x="206" y="11" width="1" height="5" fill="#f1f5f9"/></g><g id="crew-walk"><rect x="238" y="102" width="1" height="2" fill="#94a3b8"/><rect x="238" y="102" width="1" height="1" fill="#e8b856"/><rect x="235" y="104" width="8" height="5" fill="#8ef632"/><rect x="235" y="104" width="8" height="1" fill="#f1f5f9" opacity="0.25"/><rect x="236" y="105" width="6" height="3" fill="#101a36"/><rect x="237" y="106" width="1" height="1" fill="#5ce1e6"/><rect x="234" y="109" width="10" height="6" fill="#8ef632"/><rect x="235" y="110" width="8" height="4" fill="#519e1a"/><rect x="237" y="111" width="4" height="2" fill="#101a36"/><rect x="235" y="115" width="3" height="3" fill="#475569"/><rect x="240" y="115" width="3" height="3" fill="#475569"/><rect x="227" y="112" width="5" height="4" fill="#e84a5f"/><rect x="228" y="111" width="3" height="1" fill="#94a3b8"/><rect x="262" y="102" width="1" height="2" fill="#94a3b8"/><rect x="262" y="102" width="1" height="1" fill="#e8b856"/><rect x="259" y="104" width="8" height="5" fill="#8ef632"/><rect x="259" y="104" width="8" height="1" fill="#f1f5f9" opacity="0.25"/><rect x="260" y="105" width="6" height="3" fill="#101a36"/><rect x="261" y="106" width="1" height="1" fill="#5ce1e6"/><rect x="258" y="109" width="10" height="6" fill="#8ef632"/><rect x="259" y="110" width="8" height="4" fill="#519e1a"/><rect x="261" y="111" width="4" height="2" fill="#101a36"/><rect x="259" y="115" width="3" height="3" fill="#475569"/><rect x="264" y="115" width="3" height="3" fill="#475569"/><rect x="251" y="112" width="5" height="4" fill="#e84a5f"/><rect x="252" y="111" width="3" height="1" fill="#94a3b8"/></g><g id="yawn"><rect x="288" y="102" width="1" height="2" fill="#94a3b8"/><rect x="288" y="102" width="1" height="1" fill="#e8b856"/><rect x="285" y="104" width="8" height="5" fill="#8ef632"/><rect x="285" y="104" width="8" height="1" fill="#f1f5f9" opacity="0.25"/><rect x="286" y="105" width="6" height="3" fill="#101a36"/><rect x="287" y="106" width="1" height="1" fill="#e8b856"/><rect x="284" y="109" width="10" height="6" fill="#8ef632"/><rect x="285" y="110" width="8" height="4" fill="#519e1a"/><rect x="287" y="111" width="4" height="2" fill="#101a36"/><rect x="285" y="115" width="3" height="3" fill="#475569"/><rect x="290" y="115" width="3" height="3" fill="#475569"/><rect x="277" y="112" width="5" height="4" fill="#e84a5f"/><rect x="278" y="111" width="3" height="1" fill="#94a3b8"/><rect x="285" y="105" width="3" height="2" fill="#e84a5f"/></g><g id="lamp-flicker"><rect x="110" y="0" width="1" height="14" fill="#475569"/><rect x="107" y="14" width="7" height="2" fill="#1b2a52"/><rect x="105" y="16" width="11" height="2" fill="#e8b856"/><rect x="108" y="18" width="5" height="1" fill="#f1f5f9"/></g><g id="mug-steam"><rect x="196" y="124" width="1" height="1" fill="#94a3b8"/><rect x="198" y="122" width="1" height="1" fill="#94a3b8"/></g><g id="ink-drip"><rect x="244" y="118" width="1" height="1" fill="#e84a5f"/></g><g id="dust"><g id="dust-a"><rect x="34" y="73" width="1" height="1" fill="#94a3b8" opacity="0.55"/><rect x="307" y="78" width="1" height="1" fill="#94a3b8" opacity="0.55"/><rect x="221" y="52" width="1" height="1" fill="#94a3b8" opacity="0.55"/><rect x="63" y="77" width="1" height="1" fill="#94a3b8" opacity="0.55"/></g><g id="dust-b"><rect x="117" y="35" width="1" height="1" fill="#94a3b8" opacity="0.55"/><rect x="308" y="144" width="1" height="1" fill="#94a3b8" opacity="0.55"/><rect x="227" y="133" width="1" height="1" fill="#94a3b8" opacity="0.55"/><rect x="288" y="151" width="1" height="1" fill="#94a3b8" opacity="0.55"/></g></g></svg>
+    <div class="copy-scrim" aria-hidden="true"></div>
+    <div class="text-layer zone-bottom accent-coral" data-scene="thirty" data-start="31.08" data-end="39.22"><h1 class="title" data-t="31.13">PAST THIRTY</h1><div class="line" data-t="32.88"><span class="w" data-t="32.88">THE</span> <span class="w" data-t="33.16">NOTES</span> <span class="w" data-t="35.66">START</span> <span class="w" data-t="35.94">TO</span> <span class="w" data-t="36.22">SMUDGE</span></div><div class="line" data-t="37.29"><span class="w" data-t="37.29">THE</span> <span class="w" data-t="37.51">REPAIR</span> <span class="w" data-t="37.94">CREW</span> <span class="w" data-t="38.15">STARTS</span> <span class="w" data-t="38.36">SHOWING</span> <span class="w" data-t="38.79">UP</span> <span class="w" data-t="39.01">LATE</span></div></div>
+  </div>
+</div>
+<div id="preview-controls">
+  <button id="btn-play" type="button">PLAY SCENE</button>
+  <button id="btn-all" type="button">SHOW ALL</button>
+</div>
+<script>
+(function() {
+  const stage = document.getElementById('stage');
+  const layer = document.querySelector('.text-layer');
+  const tStart = parseFloat(layer.dataset.start);
+  const tEnd = parseFloat(layer.dataset.end);
+  const btnPlay = document.getElementById('btn-play');
+  const btnAll = document.getElementById('btn-all');
+  let rafId = null;
+
+  function fitStage() {
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const s = Math.min(vw / 1600, vh / 900);
+    stage.style.transform = 'scale(' + s + ')';
+  }
+  window.addEventListener('resize', fitStage);
+  fitStage();
+
+  function resetAnimations() {
+    const svg = document.getElementById('scene-svg');
+    if (svg) {
+      svg.style.display = 'none';
+      void svg.offsetWidth;
+      svg.style.display = 'block';
+    }
+    const back = document.getElementById('card-backdrop');
+    if (back) {
+      back.style.display = 'none';
+      void back.offsetWidth;
+      back.style.display = 'block';
+    }
+  }
+
+  function updateAt(absT) {
+    document.querySelectorAll('.big-wrap, .line, .cite').forEach(el => {
+      const dt = parseFloat(el.dataset.t);
+      el.classList.toggle('visible', absT >= dt);
+    });
+    document.querySelectorAll('.big-val, .big-unit, .cite, .w').forEach(el => {
+      const dt = parseFloat(el.dataset.t);
+      el.classList.toggle('lit', absT >= dt);
+    });
+    document.querySelectorAll('.w.strike').forEach(el => {
+      const st = parseFloat(el.dataset.strikeT || '999999');
+      el.classList.toggle('struck', absT >= st);
+    });
+  }
+
+  function showAll() {
+    if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+    stage.classList.add('show-all');
+    btnAll.classList.add('active');
+    btnPlay.classList.remove('active');
+    updateAt(999999);
+  }
+
+  function playScene() {
+    if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+    stage.classList.remove('show-all');
+    btnPlay.classList.add('active');
+    btnAll.classList.remove('active');
+    resetAnimations();
+    const t0 = performance.now();
+    const durMs = (tEnd - tStart) * 1000;
+    function tick(now) {
+      const elapsed = now - t0;
+      const absT = tStart + elapsed / 1000;
+      updateAt(absT);
+      if (elapsed < durMs) {
+        rafId = requestAnimationFrame(tick);
+      }
+    }
+    updateAt(tStart);
+    rafId = requestAnimationFrame(tick);
+  }
+
+  btnPlay.addEventListener('click', playScene);
+  btnAll.addEventListener('click', showAll);
+
+  // ---------------------------------------------------------------
+  // Player API: audio-clock seek / playback for the host player.
+  // All scene data-t values are absolute narration seconds.
+  // ---------------------------------------------------------------
+  function stopRaf(){
+    if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+  }
+  window.__scene = {
+    start: tStart,
+    end: tEnd,
+    seek(t){ stopRaf(); stage.classList.remove('show-all'); updateAt(t); },
+    playFrom(t){
+      stopRaf();
+      stage.classList.remove('show-all');
+      resetAnimations();
+      const wall0 = performance.now();
+      const base = Number.isFinite(t) ? t : tStart;
+      function tick(now){
+        const absT = base + (now - wall0) / 1000;
+        updateAt(absT);
+        if (absT < tEnd + 0.4) rafId = requestAnimationFrame(tick);
+        else rafId = null;
+      }
+      updateAt(base);
+      rafId = requestAnimationFrame(tick);
+    }
+  };
+
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('embed') === '1') {
+    document.documentElement.classList.add('embed');
+    const at = parseFloat(params.get('t'));
+    stopRaf();
+    stage.classList.remove('show-all');
+    updateAt(Number.isFinite(at) ? at : tStart);
+  } else if (params.get('all') === '1') {
+    showAll();
+  } else {
+    playScene();
+  }
+})();
+</script>
+</body>
+</html>

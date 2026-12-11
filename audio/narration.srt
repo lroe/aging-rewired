@@ -1,0 +1,950 @@
+1
+00:00:00,000 --> 00:00:04,800
+Look closely at a single human cell
+and it seems like a soap bubble,
+
+2
+00:00:05,300 --> 00:00:06,860
+just drifting there in the dark.
+
+3
+00:00:06,900 --> 00:00:08,900
+<short pause> Inside, though,
+
+4
+00:00:09,420 --> 00:00:12,820
+about twenty thousand genes are
+pulling a frantic night shift,
+
+5
+00:00:13,440 --> 00:00:17,755
+patching torn DNA and hauling out the
+trash before it rusts the place up.
+
+6
+00:00:19,380 --> 00:00:23,000
+For almost all of human history, getting
+old was treated like the weather.
+
+7
+00:00:23,040 --> 00:00:28,755
+A slow drift you could bundle up
+against with vegetables and jogging,
+
+8
+00:00:28,960 --> 00:00:30,195
+but never switch off.
+
+9
+00:00:31,080 --> 00:00:32,360
+Every year past thirty,
+
+10
+00:00:32,880 --> 00:00:36,500
+the notes telling your cells which
+genes to read start to smudge,
+
+11
+00:00:37,080 --> 00:00:39,220
+and the repair crew
+starts showing up late.
+
+12
+00:00:40,080 --> 00:00:41,000
+From up here in orbit,
+
+13
+00:00:41,480 --> 00:00:45,860
+watching humans try to cure aging
+used to look like fixing a starship
+
+14
+00:00:45,900 --> 00:00:48,740
+computer by whacking
+random wires with a wrench,
+
+15
+00:00:49,400 --> 00:00:52,320
+and then waiting five years to
+see if the lights stop flickering.
+
+16
+00:00:52,360 --> 00:00:55,780
+<short pause> Once in a while
+something worked, by dumb luck,
+
+17
+00:00:56,220 --> 00:00:58,160
+and nobody wanted to be
+the first test pilot.
+
+18
+00:00:58,200 --> 00:00:59,169
+<long pause>
+
+19
+00:00:59,380 --> 00:01:02,855
+If you want to tune up an
+aging cell without breaking it,
+
+20
+00:01:03,360 --> 00:01:05,660
+you have to read the whole
+instruction manual first.
+
+21
+00:01:06,520 --> 00:01:07,240
+Trouble is,
+
+22
+00:01:07,280 --> 00:01:11,280
+only two percent of human DNA actually
+spells out the parts your body is
+
+23
+00:01:11,320 --> 00:01:12,220
+built from.
+
+24
+00:01:12,480 --> 00:01:16,580
+The other ninety-eight percent is a
+giant network of dimmer switches and
+
+25
+00:01:16,620 --> 00:01:21,000
+timers, deciding when those
+parts turn on, how loud they run,
+
+26
+00:01:21,600 --> 00:01:22,575
+and when they shut off.
+
+27
+00:01:23,420 --> 00:01:24,475
+In March twenty twenty-six,
+
+28
+00:01:25,460 --> 00:01:29,640
+researchers at the Arc Institute and
+NVIDIA published an AI system called
+
+29
+00:01:29,680 --> 00:01:32,040
+Evo Two, in the journal Nature.
+
+30
+00:01:33,040 --> 00:01:36,360
+Picture an AI that read the genetic
+instruction manuals of more than a
+
+31
+00:01:36,400 --> 00:01:38,440
+hundred and twenty-eight thousand species.
+
+32
+00:01:38,480 --> 00:01:42,760
+Bacteria, plants, whales, humans.
+
+33
+00:01:42,800 --> 00:01:46,295
+Over nine trillion letters of DNA.
+
+34
+00:01:47,500 --> 00:01:50,720
+And it can take in a million of
+those letters in one unbroken gulp.
+
+35
+00:01:50,760 --> 00:01:53,320
+That million-letter gulp matters,
+
+36
+00:01:53,380 --> 00:01:58,020
+because aging and disease rarely come
+from one obvious typo sitting inside
+
+37
+00:01:58,060 --> 00:01:58,960
+a gene.
+
+38
+00:01:59,380 --> 00:02:03,020
+Often it's a dimmer switch hundreds
+of thousands of letters away that gets
+
+39
+00:02:03,060 --> 00:02:05,820
+jammed, starving a healthy gene of power.
+
+40
+00:02:06,800 --> 00:02:10,700
+Older biology AIs were stuck reading
+the mystery novel through a drinking
+
+41
+00:02:10,740 --> 00:02:11,220
+straw.
+
+42
+00:02:11,260 --> 00:02:14,680
+<short pause> Evo Two gets
+the whole chapter on one page,
+
+43
+00:02:14,720 --> 00:02:17,080
+and can see how the clues connect.
+
+44
+00:02:18,080 --> 00:02:20,080
+Nobody trained it for the test, either.
+
+45
+00:02:21,180 --> 00:02:25,660
+Shown a single changed letter in
+the B-R-C-A-one breast cancer gene,
+
+46
+00:02:26,500 --> 00:02:30,560
+Evo Two could tell whether it was
+harmless or dangerous with better than
+
+47
+00:02:30,600 --> 00:02:32,020
+ninety percent accuracy,
+
+48
+00:02:32,620 --> 00:02:35,660
+even in the switch regions
+that don't code for anything.
+
+49
+00:02:35,700 --> 00:02:41,175
+And when the scientists asked it to
+write DNA instead of just reading it,
+
+50
+00:02:41,600 --> 00:02:45,440
+it drafted complete genetic
+blueprints for tiny viruses that hunt
+
+51
+00:02:45,480 --> 00:02:46,380
+bacteria.
+
+52
+00:02:46,800 --> 00:02:49,520
+They were built in a real
+lab, and they worked.
+
+53
+00:02:50,400 --> 00:02:54,095
+But reading and writing the DNA
+rulebook only gets you so far.
+
+54
+00:02:54,920 --> 00:02:59,380
+A beating heart cell and a liver
+cell carry the exact same instruction
+
+55
+00:02:59,420 --> 00:03:00,280
+book,
+
+56
+00:03:00,320 --> 00:03:04,460
+yet they do completely different jobs
+and wear out at completely different
+
+57
+00:03:04,500 --> 00:03:05,400
+speeds.
+
+58
+00:03:05,940 --> 00:03:07,310
+To test fixes safely,
+
+59
+00:03:08,040 --> 00:03:11,120
+scientists needed a way to
+watch a living cell in motion.
+
+60
+00:03:11,160 --> 00:03:12,060
+<long pause>
+
+61
+00:03:12,120 --> 00:03:13,595
+So they built a virtual one.
+
+62
+00:03:14,440 --> 00:03:17,535
+Think of it as a flight
+simulator for human biology.
+
+63
+00:03:18,440 --> 00:03:19,340
+In August twenty twenty-six,
+
+64
+00:03:20,380 --> 00:03:24,500
+the Arc Institute published a model
+called State, in the journal Cell.
+
+65
+00:03:25,440 --> 00:03:29,020
+Instead of guessing what a new
+medicine or gene tweak will do inside a
+
+66
+00:03:29,060 --> 00:03:33,900
+real person, scientists can try it
+on a virtual cell first, on a screen,
+
+67
+00:03:34,520 --> 00:03:38,620
+and watch whether the cell gets
+healthier, gets stressed, or dies.
+
+68
+00:03:39,980 --> 00:03:41,400
+State learned in two stages.
+
+69
+00:03:42,280 --> 00:03:42,800
+First,
+
+70
+00:03:42,840 --> 00:03:46,500
+it studied snapshots of roughly a
+hundred and sixty-seven million real
+
+71
+00:03:46,620 --> 00:03:49,680
+human cells, to learn
+what healthy, stressed,
+
+72
+00:03:50,120 --> 00:03:52,480
+and old look like across different organs.
+
+73
+00:03:53,380 --> 00:03:57,180
+Then it went through more than a
+hundred million lab experiments where
+
+74
+00:03:57,220 --> 00:03:59,900
+cells were poked with
+drugs or genetic tweaks,
+
+75
+00:04:00,460 --> 00:04:03,475
+learning the exact path a
+cell takes when you nudge it.
+
+76
+00:04:04,060 --> 00:04:05,365
+In head-to-head tests,
+
+77
+00:04:05,960 --> 00:04:10,480
+State told real biological reactions
+apart from messy lab noise thirty to
+
+78
+00:04:10,520 --> 00:04:12,845
+fifty percent better than earlier tools.
+
+79
+00:04:14,020 --> 00:04:17,560
+So instead of running ten thousand slow,
+
+80
+00:04:18,000 --> 00:04:23,500
+expensive petri-dish experiments to
+see how an aging skin cell reacts to a
+
+81
+00:04:23,540 --> 00:04:24,440
+new drug,
+
+82
+00:04:25,300 --> 00:04:29,020
+researchers can run those ten
+thousand tests on a screen over lunch,
+
+83
+00:04:29,060 --> 00:04:32,380
+and carry only the top
+winners into the wet lab.
+
+84
+00:04:33,780 --> 00:04:35,700
+Which is good news for laboratory mice,
+
+85
+00:04:36,300 --> 00:04:39,835
+who have spent the last hundred
+years swallowing mystery chemicals so
+
+86
+00:04:39,980 --> 00:04:42,500
+humans could get slightly
+better blood pressure pills.
+
+87
+00:04:42,540 --> 00:04:44,600
+<snicker> Of course,
+
+88
+00:04:45,160 --> 00:04:49,060
+a flight simulator is only trustworthy
+if it was trained on real flights.
+
+89
+00:04:49,620 --> 00:04:51,580
+Not plastic toys on a desk.
+
+90
+00:04:51,620 --> 00:04:52,821
+<long pause>
+
+91
+00:04:53,320 --> 00:04:57,260
+Cells grown in a flat plastic dish
+forget how to act like part of an
+
+92
+00:04:57,300 --> 00:04:58,200
+organ.
+
+93
+00:04:58,420 --> 00:05:02,880
+No blood pulsing past, no immune
+cells patrolling the neighborhood,
+
+94
+00:05:03,620 --> 00:05:05,440
+no neighbors whispering instructions.
+
+95
+00:05:06,680 --> 00:05:07,995
+So in October twenty twenty-six,
+
+96
+00:05:09,280 --> 00:05:14,580
+a company called Perturb A-I teamed
+up with OpenAI to move gene testing
+
+97
+00:05:14,620 --> 00:05:17,180
+out of the dish and into living organs.
+
+98
+00:05:18,400 --> 00:05:21,180
+Using gene-editing tools
+inside living tissue,
+
+99
+00:05:21,680 --> 00:05:25,940
+they switched off one gene at a time
+across eight million brain cells.
+
+100
+00:05:26,840 --> 00:05:29,260
+Every cell became its own tiny experiment,
+
+101
+00:05:29,760 --> 00:05:32,580
+reporting back from inside
+a real, living brain.
+
+102
+00:05:33,660 --> 00:05:36,340
+Aging maps of the whole
+body are next on the list.
+
+103
+00:05:37,580 --> 00:05:40,760
+Collecting millions of cell
+readouts was never the hard part.
+
+104
+00:05:41,320 --> 00:05:44,780
+The nightmare was reading the mountain
+of messy spreadsheets afterward,
+
+105
+00:05:45,340 --> 00:05:47,280
+which used to take human teams years.
+
+106
+00:05:47,320 --> 00:05:52,580
+So they set thousands of OpenAI
+reasoning models loose together,
+
+107
+00:05:53,380 --> 00:05:56,540
+cross-checking those eight million
+brain cells against the medical
+
+108
+00:05:56,580 --> 00:05:57,480
+literature.
+
+109
+00:05:58,040 --> 00:05:59,180
+In thirty-two minutes,
+
+110
+00:05:59,600 --> 00:06:04,000
+that A-I crowd had dug out the hidden
+chain reactions behind specific
+
+111
+00:06:04,040 --> 00:06:04,940
+brain diseases.
+
+112
+00:06:05,940 --> 00:06:10,903
+They worked out why two closely
+related genes, T-S-C one and T-S-C two,
+
+113
+00:06:11,120 --> 00:06:15,520
+push brain growth signals in opposite
+directions in one region of the
+
+114
+00:06:15,560 --> 00:06:15,780
+brain.
+
+115
+00:06:15,820 --> 00:06:20,690
+And why a different broken gene
+clogs up cholesterol cleanup inside
+
+116
+00:06:20,800 --> 00:06:23,080
+neurons, in a rare movement disorder.
+
+117
+00:06:23,120 --> 00:06:27,100
+<short pause> Every one of those clues
+still has to be double-checked in a
+
+118
+00:06:27,140 --> 00:06:28,260
+real lab, of course.
+
+119
+00:06:29,460 --> 00:06:30,720
+Biology loves a plot twist.
+
+120
+00:06:30,760 --> 00:06:31,721
+<long pause>
+
+121
+00:06:31,920 --> 00:06:33,760
+Now put the three pieces together.
+
+122
+00:06:34,320 --> 00:06:37,000
+An AI that reads the DNA manual.
+
+123
+00:06:37,360 --> 00:06:39,735
+A virtual cell to test things on.
+
+124
+00:06:39,800 --> 00:06:42,200
+A map of real living organs.
+
+125
+00:06:42,240 --> 00:06:45,440
+<short pause> That sets up
+the big question in aging.
+
+126
+00:06:46,420 --> 00:06:49,420
+Can you rewind the tape
+without erasing the song?
+
+127
+00:06:50,360 --> 00:06:54,295
+Can you make an old cell younger
+without making it forget who it is?
+
+128
+00:06:55,140 --> 00:06:56,340
+For nearly twenty years,
+
+129
+00:06:56,680 --> 00:07:00,820
+scientists have known about four
+genetic switches, the Yamanaka factors,
+
+130
+00:07:01,000 --> 00:07:03,620
+that work like a factory-reset button.
+
+131
+00:07:04,220 --> 00:07:06,580
+Flip all four in an old skin cell,
+
+132
+00:07:06,920 --> 00:07:11,600
+and it rewinds all the way back to
+a brand-new, embryo-style stem cell.
+
+133
+00:07:12,420 --> 00:07:16,580
+The problem is that a full reset
+wipes the cell's job history clean.
+
+134
+00:07:17,220 --> 00:07:18,800
+A heart cell forgets how to beat.
+
+135
+00:07:19,420 --> 00:07:23,460
+And cells that forget their jobs
+can start dividing wildly and form
+
+136
+00:07:23,500 --> 00:07:24,400
+tumors.
+
+137
+00:07:24,740 --> 00:07:25,640
+In August twenty twenty-five,
+
+138
+00:07:26,400 --> 00:07:30,860
+OpenAI and Retro Biosciences
+used a specialized protein model,
+
+139
+00:07:31,380 --> 00:07:35,720
+G-P-T four-b micro, to
+redesign two of those switches.
+
+140
+00:07:36,480 --> 00:07:41,102
+The upgraded versions are called
+Retro-SOX and Retro-K-L-F.
+
+141
+00:07:41,280 --> 00:07:43,000
+In human donor cells in the lab,
+
+142
+00:07:43,460 --> 00:07:46,460
+they pushed stem-cell markers
+more than fifty times higher,
+
+143
+00:07:46,940 --> 00:07:48,220
+sped up DNA repair,
+
+144
+00:07:48,680 --> 00:07:52,060
+and cut the reset from about
+three weeks down to seven days.
+
+145
+00:07:52,920 --> 00:07:53,420
+Meanwhile,
+
+146
+00:07:53,460 --> 00:07:57,320
+a second team found a way to rewind
+the tape without erasing the song at
+
+147
+00:07:57,360 --> 00:07:58,260
+all.
+
+148
+00:07:58,380 --> 00:07:59,280
+In January twenty twenty-six,
+
+149
+00:08:00,260 --> 00:08:04,400
+scientists at U-C-S-F and Junevity
+published a method in the journal
+
+150
+00:08:04,440 --> 00:08:07,840
+P-N-A-S that skips the stem-cell
+reset switches entirely.
+
+151
+00:08:08,580 --> 00:08:10,980
+They found single,
+everyday dimmer switches,
+
+152
+00:08:11,660 --> 00:08:14,843
+turning up genes called
+E-two-F-three or E-Z-H-two,
+
+153
+00:08:15,760 --> 00:08:17,980
+or turning down STAT-three or Z-F-X,
+
+154
+00:08:18,020 --> 00:08:20,980
+that dialed back aging
+in old mouse livers.
+
+155
+00:08:21,640 --> 00:08:24,435
+Every liver cell kept
+doing its normal liver job.
+
+156
+00:08:25,260 --> 00:08:27,280
+And this has started to
+leave the petri dish.
+
+157
+00:08:27,960 --> 00:08:31,095
+In November twenty twenty-six, a
+therapy called E-R one hundred,
+
+158
+00:08:31,520 --> 00:08:36,560
+from Life Biosciences, got FDA clearance
+to begin human clinical trials.
+
+159
+00:08:37,200 --> 00:08:40,865
+It uses partial cellular
+reprogramming to restore aging,
+
+160
+00:08:41,220 --> 00:08:42,840
+damaged nerve cells in the eye.
+
+161
+00:08:42,880 --> 00:08:45,840
+<short pause> One of these tools is
+already walking out of the computer
+
+162
+00:08:45,880 --> 00:08:47,020
+and into the clinic.
+
+163
+00:08:47,060 --> 00:08:47,800
+<long pause>
+
+164
+00:08:47,840 --> 00:08:49,995
+So why does everybody keep
+throwing around twenty thirty-one?
+
+165
+00:08:51,280 --> 00:08:55,020
+Futurist Ray Kurzweil predicts that
+sometime between twenty twenty-nine
+
+166
+00:08:55,640 --> 00:08:56,540
+and twenty thirty-two,
+
+167
+00:08:57,540 --> 00:09:02,320
+AI-powered medicine will hit something
+called longevity escape velocity.
+
+168
+00:09:03,300 --> 00:09:05,420
+Right now, for every year you stay alive,
+
+169
+00:09:05,940 --> 00:09:09,940
+medical progress adds maybe two or
+three months to your life expectancy.
+
+170
+00:09:11,300 --> 00:09:15,340
+Escape velocity is the tipping point
+where science adds more than a full
+
+171
+00:09:15,380 --> 00:09:18,780
+year of healthy life for every
+year that passes on the calendar.
+
+172
+00:09:19,620 --> 00:09:23,460
+At that point you're outrunning
+aging, instead of being chased by it.
+
+173
+00:09:23,500 --> 00:09:27,320
+Other veteran aging researchers,
+like Aubrey de Grey,
+
+174
+00:09:27,740 --> 00:09:31,850
+give it a fifty-fifty shot of happening
+closer to the mid-to-late twenty
+
+175
+00:09:31,890 --> 00:09:32,423
+thirties.
+
+176
+00:09:32,463 --> 00:09:34,220
+<short pause> To judge who's closer,
+
+177
+00:09:34,600 --> 00:09:36,400
+you have to keep two finish lines apart.
+
+178
+00:09:37,180 --> 00:09:40,080
+One is fixing an old cell
+on a computer screen.
+
+179
+00:09:40,900 --> 00:09:44,860
+The other is safely delivering that
+fix to trillions of cells inside a
+
+180
+00:09:44,900 --> 00:09:46,140
+walking, breathing human.
+
+181
+00:09:47,000 --> 00:09:50,780
+Even if an AI finds the perfect
+youth switch in thirty-two minutes,
+
+182
+00:09:51,440 --> 00:09:53,720
+the human body doesn't move at AI speed.
+
+183
+00:09:54,460 --> 00:09:58,020
+You still have to pack that treatment
+into microscopic delivery vehicles
+
+184
+00:09:58,060 --> 00:10:01,540
+that can reach deep tissue like
+the brain, heart, and kidneys,
+
+185
+00:10:01,580 --> 00:10:05,040
+without setting off an immune
+alarm, without causing cancer,
+
+186
+00:10:05,480 --> 00:10:07,060
+and without missing half the cells.
+
+187
+00:10:08,020 --> 00:10:10,840
+And then you have to prove it's
+safe over years of human trials.
+
+188
+00:10:11,720 --> 00:10:12,620
+So.
+
+189
+00:10:12,660 --> 00:10:15,695
+Figuring out how to stop cells from
+aging in a lab by twenty thirty-one
+
+190
+00:10:16,160 --> 00:10:17,090
+looks doable.
+
+191
+00:10:17,280 --> 00:10:20,680
+<short pause> A bottle of immortality
+gummies sitting next to the cough
+
+192
+00:10:20,720 --> 00:10:23,475
+drops at your corner pharmacy on
+New Year's Day, twenty thirty-one?
+
+193
+00:10:23,860 --> 00:10:27,700
+<sigh> Even by alien standards,
+that's wishful thinking.
+
+194
+00:10:27,740 --> 00:10:28,640
+<long pause>
+
+195
+00:10:28,720 --> 00:10:29,820
+For billions of years,
+
+196
+00:10:30,240 --> 00:10:33,940
+evolution only cared about keeping
+bodies patched together long enough to
+
+197
+00:10:33,980 --> 00:10:34,920
+pass on their genes.
+
+198
+00:10:35,760 --> 00:10:38,200
+Once the kids were grown,
+the warranty ran out,
+
+199
+00:10:38,500 --> 00:10:39,820
+and nobody came to renew it.
+
+200
+00:10:40,640 --> 00:10:42,900
+Now, for the first time
+in Earth's history,
+
+201
+00:10:42,940 --> 00:10:47,700
+intelligence has built working mirrors
+of the DNA code, the living cell,
+
+202
+00:10:48,040 --> 00:10:48,880
+and the whole organ.
+
+203
+00:10:48,920 --> 00:10:51,875
+Aging used to be a curse you waited out.
+
+204
+00:10:52,920 --> 00:10:57,660
+Now it's an engineering problem,
+with parts you can read, simulate,
+
+205
+00:10:58,440 --> 00:10:58,760
+and test.
+
+206
+00:10:58,800 --> 00:11:03,275
+<short pause> Whether escape velocity
+arrives in twenty thirty-one or
+
+207
+00:11:03,740 --> 00:11:04,640
+twenty thirty-eight,
+
+208
+00:11:05,720 --> 00:11:08,560
+humans are finally done
+swinging a wrench in the dark.
+

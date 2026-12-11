@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Aging, Rewired — cozy space field notes</title>
+<link rel="preload" href="assets/fonts/Silkscreen-Regular.ttf" as="font" type="font/ttf" crossorigin />
+<link rel="preload" href="assets/fonts/Silkscreen-Bold.ttf" as="font" type="font/ttf" crossorigin />
+<link rel="preload" href="assets/fonts/VT323-Regular.ttf" as="font" type="font/ttf" crossorigin />
+<link rel="stylesheet" href="video.css?v=2" />
+</head>
+<body>
+<div id="viewport">
+  <div id="stage" data-mode="host" data-card="0">
+
+    <div id="camera">
+      <!-- the bridge: cosmic window + deployable 16:9 projector housing -->
+      <iframe id="bridgeFrame" src="assets/bridge/bridge.html?v=2" title="spaceship bridge" scrolling="no"></iframe>
+      <div id="bridgeShade"></div>
+
+      <!-- projector contents: two preloaded scene frames -->
+      <div id="screenContent">
+        <iframe class="sceneFrame" id="frameA" scrolling="no" title="projector scene"></iframe>
+        <iframe class="sceneFrame" id="frameB" scrolling="no" title="projector scene"></iframe>
+        <div id="screenBoot"><span class="boot-led"></span><span id="bootTitle">PROJECTOR</span></div>
+        <div id="screenGlass"></div>
+        <div id="screenSweep"></div>
+      </div>
+
+      <!-- host avatar: exact accepted 800x672 alien -->
+      <div id="alien"><object id="alienObj" data="assets/alien-left.svg" type="image/svg+xml" aria-label="alien narrator"></object></div>
+    </div>
+
+    <!-- quiet end card -->
+    <div id="endCard">
+      <div class="end-ring" aria-hidden="true"></div>
+      <div class="end-inner">
+        <div class="end-kicker">FIELD NOTES FROM ORBIT</div>
+        <div class="end-title">AGING,<br><span>REWIRED</span></div>
+        <div class="end-sub">HOW AI IS TURNING AGING INTO AN ENGINEERING PROBLEM</div>
+        <div class="end-rule"></div>
+        <div class="end-meta">AN ALIEN ESSAY ON 2031</div>
+      </div>
+    </div>
+
+    <div class="fx-grid"></div>
+    <div class="fx-scan"></div>
+    <div class="fx-vignette"></div>
+    <div class="fx-wipe" id="fxWipe"></div>
+
+    <div class="start" id="start">
+      <div class="start-panel">
+        <div class="start-kicker">FIELD NOTES FROM ORBIT</div>
+        <div class="start-title">AGING,<br><span>REWIRED</span></div>
+        <div class="start-sub">An alien essay on how AI is turning<br>aging into an engineering problem.</div>
+        <button class="start-play" id="startPlay">▶ PLAY WITH NARRATION</button>
+        <div class="start-meta">11:14 · MONO · BEST WITH SOUND</div>
+      </div>
+    </div>
+
+    <div class="hud" id="hud">
+      <div class="hud-top">
+        <div class="hud-brand"><span class="led"></span> COZY SPACE <span class="sep">/</span> FIELD NOTES</div>
+        <div class="hud-chapter" id="hudChapter">OPENING</div>
+      </div>
+      <div class="hud-bottom">
+        <button class="hud-btn" id="btnPlay" title="Play / pause (space)">▶</button>
+        <div class="hud-time" id="hudTime">00:00.0</div>
+        <input class="hud-range" id="scrub" type="range" min="0" max="674.0" step="0.02" value="0" />
+        <div class="hud-time" id="hudDuration">11:13</div>
+        <select class="hud-select" id="jump" title="Jump to chapter">
+          <option value="">JUMP TO…</option>
+        </select>
+        <button class="hud-btn" id="btnMute" title="Mute (M)">🔊</button>
+        <button class="hud-btn" id="btnFull" title="Fullscreen (F)">⛶</button>
+        <button class="hud-btn" id="btnHide" title="Hide controls (H)">◱</button>
+      </div>
+    </div>
+    <div class="hint" id="hint">SPACE play · ← → seek · H hide controls</div>
+    <div class="click-catch" id="clickCatch"></div>
+
+    <!-- record-only sync markers (hidden in normal playback) -->
+    <div id="recordSlate"><div class="slate-mark">FIELD NOTES / REC</div></div>
+    <div id="recordFlash"></div>
+  </div>
+</div>
+
+<audio id="audio" src="audio.wav" preload="auto"></audio>
+
+<script src="timeline-words.js"></script>
+<script src="envelope.js?v=2"></script>
+<script src="episode.js?v=8"></script>
+<script src="app.js?v=2"></script>
+</body>
+</html>

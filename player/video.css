@@ -1,0 +1,135 @@
+/* ==========================================================================
+   AGING, REWIRED — final player
+   The bridge is the room. The deployable right screen is the projector.
+   The alien is the host. No lower thirds, no rounded corners, pixel type.
+   ========================================================================== */
+@font-face{font-family:'Silkscreen';src:url('assets/fonts/Silkscreen-Regular.ttf') format('truetype');font-weight:400;font-display:block}
+@font-face{font-family:'Silkscreen';src:url('assets/fonts/Silkscreen-Bold.ttf') format('truetype');font-weight:700;font-display:block}
+@font-face{font-family:'VT323';src:url('assets/fonts/VT323-Regular.ttf') format('truetype');font-weight:400;font-display:block}
+
+:root{
+  --void:#02030a; --bg:#070916; --panel:#090c1c;
+  --text:#e8eaf6; --white:#f1f5f9; --dim:#3d4363; --muted:#8b93b8;
+  --lime:#8ef632; --cyan:#5ce1e6; --gold:#e8b856; --coral:#e84a5f; --violet:#a78bfa;
+  --pixel:'Silkscreen','Courier New',monospace; --tall:'VT323',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0;border-radius:0}
+html,body{width:100%;height:100%;background:#02030a;overflow:hidden;font-family:var(--pixel)}
+#viewport{position:fixed;inset:0;overflow:hidden;background:radial-gradient(80% 80% at 50% 40%,#0a0d1b 0%,#03040a 70%)}
+#stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform-origin:center center;background:var(--void);overflow:hidden;user-select:none;image-rendering:pixelated}
+
+/* camera rig — same grammar as the accepted player */
+#camera{position:absolute;inset:0;z-index:1;transform-origin:50% 50%;transform:translate(0,0) scale(1);transition:transform .32s steps(7);will-change:transform}
+#stage[data-mode="close"] #camera{transform:none}
+
+/* the bridge */
+#bridgeFrame{position:absolute;inset:0;width:1600px;height:900px;border:0;display:block;z-index:1;background:#02030a}
+#bridgeShade{position:absolute;inset:0;z-index:2;background:#02030a;opacity:0;pointer-events:none;transition:opacity .3s steps(6)}
+#stage[data-mode="focus"] #bridgeShade{opacity:.965}
+#stage[data-mode="close"] #bridgeShade{opacity:0;transition:opacity .18s steps(4)}
+
+/* the projector aperture inside the bridge (verified against bridge.html geometry) */
+#screenContent{
+  position:absolute;left:var(--proj-x,623.33px);top:var(--proj-y,230px);width:var(--proj-w,746.67px);height:var(--proj-h,420px);
+  z-index:3;overflow:hidden;background:#070916;
+  box-shadow:0 0 0 1px rgba(108,106,224,.55),0 0 26px rgba(0,0,0,.7),inset 0 0 55px rgba(0,0,0,.55);
+  transition:left 1.4s steps(10),top 1.4s steps(10),width 1.4s steps(10),height 1.4s steps(10),opacity .28s steps(4);
+  will-change:left,top,width,height;
+}
+#stage[data-mode="focus"] #screenContent{left:0;top:0;width:1600px;height:900px}
+#stage[data-card="0"] #screenContent{opacity:0;pointer-events:none}
+#stage[data-mode="close"] #screenContent{opacity:0;pointer-events:none;transition:opacity 0s}
+
+.sceneFrame{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#070916;opacity:0;transition:opacity .12s steps(2);z-index:1;will-change:transform}
+.sceneFrame.slide-in{animation:frameIn .32s steps(6) both}
+.sceneFrame.slide-out{animation:frameOut .32s steps(6) both}
+@keyframes frameIn{from{transform:translateX(100%)}to{transform:translateX(0)}}
+@keyframes frameOut{from{transform:translateX(0)}to{transform:translateX(-100%)}}
+.sceneFrame.on{opacity:1}
+#screenGlass{position:absolute;inset:0;z-index:6;pointer-events:none;box-shadow:inset 0 0 55px 10px rgba(0,0,0,.55);background:repeating-linear-gradient(180deg,rgba(255,255,255,.020) 0 1px,transparent 1px 4px)}
+#screenSweep{position:absolute;left:0;right:0;top:-18%;height:16%;z-index:7;pointer-events:none;opacity:0;background:linear-gradient(180deg,transparent,rgba(142,246,50,.14),rgba(241,245,249,.22),rgba(92,225,230,.14),transparent)}
+#screenSweep.run{animation:sweep .62s steps(9) both}
+@keyframes sweep{0%{top:-18%;opacity:0}14%{opacity:1}100%{top:110%;opacity:0}}
+
+#screenBoot{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;gap:10px;background:repeating-linear-gradient(180deg,#070916 0 3px,#0a0f24 3px 4px);color:#7f88ae;font-size:12px;letter-spacing:.16em;opacity:0;pointer-events:none;transition:opacity .12s steps(2)}
+#screenBoot.on{opacity:1}
+#screenBoot .boot-led{width:8px;height:8px;background:var(--lime);box-shadow:0 0 8px rgba(142,246,50,.7);animation:bootblink .32s steps(2) infinite}
+@keyframes bootblink{50%{opacity:.25}}
+
+/* the host */
+#alien{position:absolute;left:-44px;bottom:0;width:800px;height:672px;z-index:4;pointer-events:none;transition:opacity .5s steps(5);filter:drop-shadow(0 0 1px rgba(255,255,255,.16)) drop-shadow(0 16px 24px rgba(0,0,0,.55))}
+#alienObj{width:100%;height:100%;display:block;image-rendering:pixelated;overflow:visible}
+#stage[data-mode="focus"] #alien,#stage[data-mode="end"] #alien{opacity:0}
+#stage[data-mode="close"] #alien{opacity:1}
+
+/* end card */
+#endCard{position:absolute;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:radial-gradient(55% 60% at 50% 48%,rgba(16,28,54,.55) 0%,rgba(4,6,14,.92) 62%,#02030a 100%);opacity:0;visibility:hidden;transition:opacity .9s steps(7),visibility .9s}
+#stage[data-mode="end"] #endCard{opacity:1;visibility:visible}
+.end-ring{position:absolute;width:620px;height:620px;border:2px solid rgba(92,225,230,.16);transform:rotate(45deg);box-shadow:inset 0 0 0 18px rgba(92,225,230,.025),inset 0 0 0 20px rgba(92,225,230,.08)}
+.end-ring::before,.end-ring::after{content:'';position:absolute;background:var(--cyan);opacity:.5}
+.end-ring::before{left:50%;top:-10px;width:2px;height:20px}
+.end-ring::after{left:-10px;top:50%;width:20px;height:2px}
+.end-inner{position:relative;z-index:2;text-align:center;display:flex;flex-direction:column;align-items:center;gap:16px}
+.end-kicker{font-size:13px;letter-spacing:.22em;color:var(--gold)}
+.end-title{font-size:78px;line-height:1.02;color:#fff;text-shadow:5px 5px 0 #020308;text-transform:uppercase}
+.end-title span{color:var(--cyan);font-size:.72em;letter-spacing:.04em}
+.end-sub{font-size:17px;line-height:1.55;color:#aab2ce;letter-spacing:.06em;max-width:760px;text-transform:uppercase}
+.end-rule{width:220px;height:4px;background:var(--cyan);box-shadow:0 0 0 1px #020308}
+.end-meta{font-size:11px;letter-spacing:.18em;color:#6f7898}
+
+/* fx */
+.fx-grid{position:absolute;inset:0;pointer-events:none;z-index:9;opacity:.10;background-image:radial-gradient(rgba(255,255,255,.14) 1px,transparent 1px);background-size:4px 4px}
+.fx-scan{position:absolute;inset:0;pointer-events:none;z-index:10;background:repeating-linear-gradient(180deg,rgba(255,255,255,.018) 0 1px,transparent 1px 4px);opacity:.55}
+.fx-vignette{position:absolute;inset:0;pointer-events:none;z-index:11;background:radial-gradient(76% 72% at 50% 46%,transparent 38%,rgba(0,0,0,.16) 72%,rgba(0,0,0,.52) 100%)}
+.fx-wipe{position:absolute;inset:0;pointer-events:none;z-index:40;background:linear-gradient(90deg,transparent 0%,rgba(92,225,230,.09) 44%,rgba(241,245,249,.20) 50%,rgba(92,225,230,.09) 56%,transparent 100%);transform:translateX(-120%);opacity:0}
+.fx-wipe.run{animation:wipe .32s steps(7) both}
+@keyframes wipe{0%{transform:translateX(-120%);opacity:0}12%{opacity:1}100%{transform:translateX(120%);opacity:0}}
+
+/* start */
+.start{position:absolute;inset:0;z-index:100;background:radial-gradient(60% 60% at 50% 45%,rgba(15,28,55,.62) 0%,rgba(4,6,15,.92) 60%,#02030a 100%);display:flex;align-items:center;justify-content:center;transition:opacity .35s steps(5),visibility .35s}
+.start.hidden{opacity:0;visibility:hidden}
+.start::before{content:'';position:absolute;inset:0;background:
+  radial-gradient(1px 1px at 12% 22%,#fff 50%,transparent 51%),
+  radial-gradient(1px 1px at 28% 68%,#8ef632 50%,transparent 51%),
+  radial-gradient(1px 1px at 76% 18%,#5ce1e6 50%,transparent 51%),
+  radial-gradient(1px 1px at 84% 74%,#fff 50%,transparent 51%),
+  radial-gradient(1px 1px at 55% 12%,#fff 50%,transparent 51%),
+  radial-gradient(1px 1px at 40% 84%,#fff 50%,transparent 51%);opacity:.55}
+.start-panel{position:relative;z-index:2;width:780px;max-width:88%;border:4px solid #26293d;outline:3px solid #0b0c14;background:rgba(7,9,22,.94);box-shadow:inset 0 0 0 3px #191b2b,inset 0 0 0 5px #1d3557,0 24px 60px rgba(0,0,0,.8);padding:42px 52px 32px;text-align:center}
+.start-kicker{font-size:13px;letter-spacing:.22em;color:var(--gold);margin-bottom:18px}
+.start-title{font-size:64px;line-height:1.02;color:#fff;text-shadow:5px 5px 0 #020308;text-transform:uppercase}
+.start-title span{font-size:38px;color:var(--cyan);letter-spacing:.04em}
+.start-sub{margin-top:20px;font-size:16px;line-height:1.6;color:#aab2ce;text-transform:uppercase}
+.start-play{margin-top:26px;font-family:var(--pixel);font-size:18px;background:#12240d;color:#b7ff75;border:2px solid var(--lime);padding:14px 26px;cursor:pointer;letter-spacing:.08em;box-shadow:5px 5px 0 #020308}
+.start-play:hover{background:#1b3512;transform:translate(-1px,-1px);box-shadow:6px 6px 0 #020308}
+.start-meta{margin-top:16px;font-size:11px;letter-spacing:.12em;color:#6f7898}
+
+/* HUD */
+.hud{position:absolute;inset:0;z-index:30;pointer-events:none;transition:opacity .25s steps(3)}
+#stage.ui-hidden .hud{opacity:0}
+.hud-top{position:absolute;left:22px;top:18px;right:22px;display:flex;justify-content:space-between;align-items:center;font-size:11px;letter-spacing:.12em;color:#9aa3c4}
+.hud-brand{display:flex;align-items:center;gap:8px;background:rgba(7,9,22,.55);padding:5px 9px;border:1px solid rgba(92,225,230,.18)}
+.hud-brand .led{width:8px;height:8px;background:var(--lime);box-shadow:0 0 8px rgba(142,246,50,.65)}
+.hud-brand .sep{color:#3d4363}
+.hud-chapter{background:rgba(7,9,22,.55);padding:5px 9px;border:1px solid rgba(232,184,86,.18);color:var(--gold)}
+.hud-bottom{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:flex;align-items:center;gap:9px;background:rgba(9,12,26,.9);border:1px solid rgba(142,246,50,.25);padding:8px 12px;box-shadow:0 10px 26px rgba(0,0,0,.55);pointer-events:auto;backdrop-filter:blur(6px)}
+.hud-btn,.hud-select{font-family:var(--pixel);font-size:12px;font-weight:400;background:#1a1e33;color:#e8eaf6;border:1px solid #383e63;padding:6px 9px;cursor:pointer;letter-spacing:.04em}
+.hud-btn:hover,.hud-select:hover{background:#272b47;border-color:var(--cyan)}
+.hud-time{font-family:var(--tall);font-size:15px;color:var(--cyan);min-width:52px;text-align:center;letter-spacing:.04em}
+.hud-range{width:240px;accent-color:var(--cyan);cursor:pointer}
+.hud-select{max-width:180px}
+.hud-select option{background:#101426;color:#e8eaf6}
+.hint{position:absolute;right:22px;bottom:72px;z-index:30;font-size:10px;letter-spacing:.1em;color:rgba(255,255,255,.4);opacity:0;transition:opacity .3s;pointer-events:none}
+#stage.ui-hidden .hint.show{opacity:1}
+.click-catch{position:absolute;inset:0;z-index:15;cursor:pointer}
+#stage.ui-hidden .click-catch{cursor:none}
+@media (max-width:700px){.hud-range{width:110px}.hud-select{display:none}}
+
+/* record-only markers */
+#recordSlate{position:absolute;inset:0;z-index:200;background:#000;display:none;align-items:center;justify-content:center}
+#recordSlate.on{display:flex}
+#recordSlate .slate-mark{font-size:12px;letter-spacing:.3em;color:#1f2740}
+#recordFlash{position:absolute;inset:0;z-index:201;background:#fff;opacity:0;pointer-events:none}
+
+/* capture / review helpers */
+#stage.instant *{transition:none!important;animation:none!important}

@@ -1,0 +1,1579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spaceship Bridge Viewport — Pixel Art</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #05040d;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    .bridge-viewport {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: #000000;
+    }
+
+    /* =====================================================================
+       #camera:
+       The whole bridge rig. It stays at identity in window mode and pushes
+       into the projector screen in full-screen mode, matching the template's
+       camera transition.
+       ===================================================================== */
+    #camera {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      transform-origin: 50% 50%;
+      transform: translate(0, 0) scale(1);
+      transition: transform 1.85s cubic-bezier(0.37, 0, 0.18, 1);
+      will-change: transform;
+    }
+
+    /* =====================================================================
+       #space-layer:
+       Live cosmic window. The cosmic engine renders into #space-canvas,
+       and the pixel-art spaceship window frame on #ship-canvas masks it
+       to the octagonal viewport.
+       ===================================================================== */
+    #space-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      background: #020208;
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    #space-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+      object-position: center;
+      opacity: 0;
+      transition: opacity 0.9s ease;
+      image-rendering: -moz-crisp-edges;
+      image-rendering: -webkit-optimize-contrast;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    #space-canvas.ready {
+      opacity: 1;
+    }
+
+    /* =====================================================================
+       #projector-layer:
+       Positioned dynamically to align pixel-for-pixel with the 16:9
+       projector cutout on the right side of the window when [P] is pressed.
+       ===================================================================== */
+    #projector-layer {
+      position: absolute;
+      z-index: 2;
+      display: none;
+      background: #070614;
+      overflow: hidden;
+      pointer-events: auto;
+    }
+
+    #projector-layer.visible {
+      display: block;
+    }
+
+    #projector-layer.drag-over::after {
+      content: "DROP VIDEO TO PLAY";
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(30, 27, 75, 0.82);
+      border: 2px dashed #a78bfa;
+      color: #e0e7ff;
+      font-size: 14px;
+      letter-spacing: 0.12em;
+      z-index: 4;
+    }
+
+    #projector-video {
+      position: relative;
+      z-index: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #05040f;
+      display: block;
+    }
+
+    /* Glass + scanlines over the video, under the standby UI */
+    .projector-glass {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background:
+        repeating-linear-gradient(
+          180deg,
+          rgba(255, 255, 255, 0.022) 0 1px,
+          transparent 1px 4px
+        ),
+        linear-gradient(
+          180deg,
+          rgba(10, 18, 40, 0.10),
+          rgba(2, 3, 10, 0.04) 55%,
+          rgba(2, 3, 10, 0.20)
+        );
+      box-shadow: inset 0 0 65px 14px rgba(0, 0, 0, 0.55);
+    }
+
+    #projector-standby {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 16px;
+      text-align: center;
+      background:
+        repeating-linear-gradient(
+          to bottom,
+          rgba(129, 140, 248, 0.05) 0px,
+          rgba(129, 140, 248, 0.05) 2px,
+          transparent 2px,
+          transparent 6px
+        ),
+        radial-gradient(circle at center, #18163b 0%, #09081a 80%);
+      color: #c7d2fe;
+      z-index: 2;
+    }
+
+    #projector-standby.hidden {
+      display: none;
+    }
+
+    .proj-badge {
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      color: #a78bfa;
+      border: 1px solid rgba(167, 139, 250, 0.45);
+      background: rgba(99, 102, 241, 0.12);
+      padding: 4px 10px;
+    }
+
+    .proj-hint {
+      font-size: 12px;
+      color: #94a3b8;
+    }
+
+    #proj-load-btn {
+      cursor: pointer;
+      border: 1px solid #818cf8;
+      background: #1e1b4b;
+      color: #e0e7ff;
+      padding: 6px 14px;
+      font-family: inherit;
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    #proj-load-btn:hover {
+      background: #312e81;
+      border-color: #c084fc;
+    }
+
+    .proj-key {
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      color: #64748b;
+    }
+
+    #ship-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 3;
+      pointer-events: none;
+      image-rendering: -moz-crisp-edges;
+      image-rendering: -webkit-optimize-contrast;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    /* =====================================================================
+       #alien-layer:
+       Large avatar anchored to the bottom-left corner, exactly like
+       mockup-scene3-large-avatar.html: 800 x 672 at left -44px on a
+       1600 x 900 stage. The min()/max() pairs reproduce that stage fit
+       at any viewport aspect ratio without distorting the sprite.
+       ===================================================================== */
+    #alien-layer {
+      position: absolute;
+      left: max(-2.75vw, -4.8889vh);   /* -44px @ 1600x900 */
+      bottom: 0;
+      width: min(50vw, 88.8889vh);     /* 800px @ 1600x900 */
+      height: min(42vw, 74.6667vh);    /* 672px @ 1600x900 */
+      z-index: 4;
+      pointer-events: none;
+      transition: opacity 0.55s steps(5);
+      filter:
+        drop-shadow(0 0 18px rgba(92, 225, 230, 0.14))
+        drop-shadow(0 18px 30px rgba(0, 0, 0, 0.7));
+    }
+
+    #alien-layer object {
+      display: block;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    /* =====================================================================
+       HUD — projector / full-screen controls
+       ===================================================================== */
+    #scene-hud {
+      position: absolute;
+      left: 50%;
+      bottom: 14px;
+      transform: translateX(-50%);
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 10px 7px;
+      background: rgba(5, 4, 15, 0.88);
+      border: 1px solid #2c2959;
+      box-shadow:
+        0 10px 26px rgba(0, 0, 0, 0.55),
+        inset 0 0 0 1px rgba(129, 140, 248, 0.05);
+      color: #c7d2fe;
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      user-select: none;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    #scene-hud.hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(-50%, 10px);
+    }
+
+    #scene-hud .hud-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .hud-led {
+      width: 7px;
+      height: 7px;
+      border: 1px solid #4b4783;
+      background: #1b1838;
+      box-shadow: inset 0 0 0 1px #05040d;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .hud-led.on {
+      background: #8ef632;
+      border-color: #8ef632;
+      box-shadow: 0 0 8px rgba(142, 246, 50, 0.7);
+    }
+
+    .hud-btn {
+      cursor: pointer;
+      font: inherit;
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      color: #a5b4fc;
+      background: #0d0b20;
+      border: 1px solid #353169;
+      padding: 6px 9px;
+      text-transform: uppercase;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .hud-btn:hover {
+      background: #1a1740;
+      border-color: #6c6ae0;
+      color: #eef2ff;
+    }
+
+    .hud-btn.active {
+      color: #0b1020;
+      background: #8ef632;
+      border-color: #8ef632;
+      box-shadow: 0 0 14px rgba(142, 246, 50, 0.28);
+    }
+
+    .hud-btn.active:hover {
+      background: #a5ff4f;
+    }
+
+    .hud-btn.icon {
+      min-width: 34px;
+      padding-left: 7px;
+      padding-right: 7px;
+      text-align: center;
+    }
+
+    .hud-hint {
+      font-size: 8px;
+      letter-spacing: 0.12em;
+      color: #6e76a0;
+    }
+
+    .hud-hint b {
+      color: #a5b4fc;
+      font-weight: 400;
+    }
+
+    #ui-peek {
+      position: absolute;
+      right: 14px;
+      bottom: 14px;
+      z-index: 31;
+      display: none;
+      cursor: pointer;
+      font: inherit;
+      font-size: 9px;
+      letter-spacing: 0.12em;
+      color: #a5b4fc;
+      background: rgba(5, 4, 15, 0.88);
+      border: 1px solid #353169;
+      padding: 7px 9px;
+      text-transform: uppercase;
+    }
+
+    #ui-peek.visible {
+      display: block;
+    }
+
+    #ui-peek:hover {
+      border-color: #6c6ae0;
+      color: #eef2ff;
+    }
+
+    /* =====================================================================
+       Focus chrome — vignette, frame and sweep while the camera is inside
+       the projector
+       ===================================================================== */
+    #focus-vignette {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      pointer-events: none;
+      opacity: 0;
+      background: radial-gradient(
+        120% 110% at 50% 50%,
+        transparent 55%,
+        rgba(2, 2, 8, 0.55) 100%
+      );
+      transition: opacity 0.8s ease;
+    }
+
+    #focus-frame {
+      position: absolute;
+      inset: 1.2%;
+      z-index: 11;
+      pointer-events: none;
+      opacity: 0;
+      border: 1px solid rgba(92, 225, 230, 0.28);
+      box-shadow:
+        inset 0 0 0 1px rgba(92, 225, 230, 0.06),
+        inset 0 0 46px rgba(2, 3, 10, 0.45);
+      transition: opacity 0.6s steps(4) 0.85s;
+    }
+
+    #focus-frame::before,
+    #focus-frame::after {
+      content: "";
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      border-color: rgba(142, 246, 50, 0.55);
+      border-style: solid;
+    }
+
+    #focus-frame::before {
+      left: -1px;
+      top: -1px;
+      border-width: 2px 0 0 2px;
+    }
+
+    #focus-frame::after {
+      right: -1px;
+      bottom: -1px;
+      border-width: 0 2px 2px 0;
+    }
+
+    #focus-sweep {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: -20%;
+      height: 18%;
+      z-index: 12;
+      pointer-events: none;
+      opacity: 0;
+      background: linear-gradient(
+        180deg,
+        transparent,
+        rgba(142, 246, 50, 0.14),
+        rgba(241, 245, 249, 0.22),
+        rgba(92, 225, 230, 0.16),
+        transparent
+      );
+    }
+
+    .bridge-viewport.projector-focus #focus-vignette,
+    .bridge-viewport.projector-focus #focus-frame {
+      opacity: 1;
+    }
+
+    /* Keep the HUD clear of the video's native controls when focused */
+    .bridge-viewport.projector-focus #scene-hud {
+      top: 14px;
+      bottom: auto;
+    }
+
+    .bridge-viewport.projector-focus #scene-hud.hidden {
+      transform: translate(-50%, -10px);
+    }
+
+    .bridge-viewport.projector-focus #ui-peek {
+      top: 14px;
+      bottom: auto;
+    }
+
+    .bridge-viewport.projector-focus #focus-sweep {
+      animation: focusSweep 1.15s steps(10) both;
+    }
+
+    .bridge-viewport.projector-focus #alien-layer {
+      opacity: 0;
+    }
+
+    @keyframes focusSweep {
+      0% {
+        top: -20%;
+        opacity: 0;
+      }
+      12% {
+        opacity: 1;
+      }
+      100% {
+        top: 110%;
+        opacity: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="bridge-viewport">
+    <style id="embed-overrides">
+      /* Player embed: the host avatar is drawn by the parent so it can be
+         lip-synced and camera-pushed independently. */
+      #alien-layer { display: none !important; }
+      #scene-hud, #ui-peek { display: none !important; }
+      #projector-standby { display: none !important; }
+      #projector-layer { background: transparent !important; }
+      #projector-video { display: none !important; }
+      #focus-vignette, #focus-frame, #focus-sweep { display: none !important; }
+    </style>
+    <div id="camera">
+      <!-- Live cosmic viewport: rendered behind the bridge window frame -->
+      <div id="space-layer">
+        <canvas id="space-canvas" width="1200" height="680"></canvas>
+      </div>
+
+      <!-- 16:9 Projector Screen Layer (Toggled with [P] or the HUD) -->
+      <div id="projector-layer" aria-hidden="true">
+        <video id="projector-video" playsinline controls></video>
+        <div class="projector-glass"></div>
+        <div id="projector-standby">
+          <div class="proj-badge">16:9 PROJECTOR READY</div>
+          <div class="proj-hint">Drop a video file here or select one to play</div>
+          <button type="button" id="proj-load-btn">SELECT VIDEO</button>
+          <div class="proj-key">Press [P] or the PROJECTOR button to return</div>
+        </div>
+        <input type="file" id="proj-file-input" accept="video/*" hidden />
+      </div>
+
+      <!-- Crisp pixel-art spaceship bridge & giant window overlay -->
+      <canvas id="ship-canvas"></canvas>
+
+      <!-- Large alien avatar, bottom-anchored on the left like the scene 3 mockup -->
+      <div id="alien-layer" aria-hidden="true">
+        <object type="image/svg+xml" data="alien-left.svg" aria-label="Alien avatar"></object>
+      </div>
+    </div>
+
+    <!-- Camera focus chrome -->
+    <div id="focus-vignette"></div>
+    <div id="focus-frame"></div>
+    <div id="focus-sweep"></div>
+
+    <!-- Projector / full-screen controls -->
+    <div id="scene-hud" role="toolbar" aria-label="Projector controls">
+      <div class="hud-row">
+        <span class="hud-led" id="hud-led" title="Projector state"></span>
+        <button
+          type="button"
+          class="hud-btn"
+          id="btn-projector"
+          aria-pressed="false"
+          title="Deploy or retract the projector (P)"
+        >PROJECTOR</button>
+        <button
+          type="button"
+          class="hud-btn"
+          id="btn-focus"
+          aria-pressed="false"
+          title="Camera push-in: fill the view with the projector (F)"
+        >FULL SCREEN</button>
+        <button
+          type="button"
+          class="hud-btn icon"
+          id="btn-page"
+          title="Browser fullscreen"
+          aria-label="Browser fullscreen"
+        >BROWSER</button>
+        <button
+          type="button"
+          class="hud-btn icon"
+          id="btn-hide"
+          title="Hide UI (H)"
+          aria-label="Hide UI"
+        >HIDE UI</button>
+      </div>
+      <div class="hud-hint"><b>P</b> PROJECTOR · <b>F</b> FULL SCREEN · <b>H</b> HIDE UI</div>
+    </div>
+    <button type="button" id="ui-peek" title="Show UI (H)">◱ SHOW UI</button>
+  </div>
+
+  <script src="cosmic.js"></script>
+  <script>
+    (function () {
+      const canvas = document.getElementById('ship-canvas');
+      const ctx = canvas.getContext('2d', { alpha: true });
+
+      const spaceCanvas = document.getElementById('space-canvas');
+
+      const projectorLayer = document.getElementById('projector-layer');
+      const projectorVideo = document.getElementById('projector-video');
+      const projectorStandby = document.getElementById('projector-standby');
+      const projLoadBtn = document.getElementById('proj-load-btn');
+      const projFileInput = document.getElementById('proj-file-input');
+
+      const bridgeViewport = document.querySelector('.bridge-viewport');
+      const cameraEl = document.getElementById('camera');
+      const sceneHud = document.getElementById('scene-hud');
+      const uiPeek = document.getElementById('ui-peek');
+      const btnProjector = document.getElementById('btn-projector');
+      const btnFocus = document.getElementById('btn-focus');
+      const btnPage = document.getElementById('btn-page');
+      const btnHide = document.getElementById('btn-hide');
+      const hudLed = document.getElementById('hud-led');
+
+      const H = 270; // Fixed logical pixel-art height for crisp pixel density
+      let W = 480;   // Adapts smoothly to viewport aspect ratio
+
+      // Projector state
+      let projectorOpen = false;
+      let projAnim = 0; // 0 = retracted, 1 = fully deployed
+      let animRaf = null;
+      let currentObjectUrl = null;
+      let focusMode = false; // camera pushed into the projector
+      let focusTimer = null;
+
+      // 4x4 Bayer matrix for authentic pixel-art dithering
+      const BAYER4 = [
+         0,  8,  2, 10,
+        12,  4, 14,  6,
+         3, 11,  1,  9,
+        15,  7, 13,  5
+      ];
+
+      // Convert #RRGGBB or #RRGGBBAA to 32-bit ABGR integer (little-endian Uint32Array)
+      const colorCache = new Map();
+      function hexToU32(hex) {
+        let v = colorCache.get(hex);
+        if (v !== undefined) return v;
+        const clean = hex.charCodeAt(0) === 35 ? hex.slice(1) : hex;
+        const r = parseInt(clean.slice(0, 2), 16);
+        const g = parseInt(clean.slice(2, 4), 16);
+        const b = parseInt(clean.slice(4, 6), 16);
+        const a = clean.length === 8 ? parseInt(clean.slice(6, 8), 16) : 255;
+        v = (((a & 255) << 24) | ((b & 255) << 16) | ((g & 255) << 8) | (r & 255)) >>> 0;
+        colorCache.set(hex, v);
+        return v;
+      }
+
+      let imgData = null;
+      let buf32 = null;
+      let staticBuf = null;
+
+      function initBuffer(width) {
+        W = width;
+        canvas.width = W;
+        canvas.height = H;
+        ctx.imageSmoothingEnabled = false;
+        imgData = ctx.createImageData(W, H);
+        buf32 = new Uint32Array(imgData.data.buffer);
+      }
+
+      function setPx(x, y, col32) {
+        x = x | 0;
+        y = y | 0;
+        if (x < 0 || x >= W || y < 0 || y >= H) return;
+        buf32[y * W + x] = col32;
+      }
+
+      function fillRect(x, y, w, h, hex) {
+        const c = hexToU32(hex);
+        const x0 = Math.max(0, x | 0);
+        const y0 = Math.max(0, y | 0);
+        const x1 = Math.min(W, (x + w) | 0);
+        const y1 = Math.min(H, (y + h) | 0);
+        for (let py = y0; py < y1; py++) {
+          const row = py * W;
+          for (let px = x0; px < x1; px++) {
+            buf32[row + px] = c;
+          }
+        }
+      }
+
+      function fillDitherRect(x, y, w, h, hexA, hexB, ratioFn) {
+        const cA = hexToU32(hexA);
+        const cB = hexToU32(hexB);
+        const x0 = Math.max(0, x | 0);
+        const y0 = Math.max(0, y | 0);
+        const x1 = Math.min(W, (x + w) | 0);
+        const y1 = Math.min(H, (y + h) | 0);
+        for (let py = y0; py < y1; py++) {
+          const by = (py & 3) << 2;
+          const row = py * W;
+          for (let px = x0; px < x1; px++) {
+            const t = ratioFn(px, py);
+            const b = BAYER4[by + (px & 3)] / 16;
+            buf32[row + px] = t > b ? cB : cA;
+          }
+        }
+      }
+
+      // Integer Bresenham line — zero anti-aliasing
+      function drawLine(x0, y0, x1, y1, hex) {
+        const c = hexToU32(hex);
+        x0 = Math.round(x0); y0 = Math.round(y0);
+        x1 = Math.round(x1); y1 = Math.round(y1);
+        const dx = Math.abs(x1 - x0);
+        const dy = Math.abs(y1 - y0);
+        const sx = x0 < x1 ? 1 : -1;
+        const sy = y0 < y1 ? 1 : -1;
+        let err = dx - dy;
+        while (true) {
+          setPx(x0, y0, c);
+          if (x0 === x1 && y0 === y1) break;
+          const e2 = err << 1;
+          if (e2 > -dy) { err -= dy; x0 += sx; }
+          if (e2 < dx)  { err += dx; y0 += sy; }
+        }
+      }
+
+      // Crisp scanline polygon filler (zero anti-aliasing)
+      function fillPoly(pts, hex, ditherHex = null, ratioFn = null) {
+        const cA = hexToU32(hex);
+        const cB = ditherHex ? hexToU32(ditherHex) : cA;
+        let minY = H, maxY = 0;
+        for (let i = 0; i < pts.length; i++) {
+          const y = Math.round(pts[i][1]);
+          if (y < minY) minY = y;
+          if (y > maxY) maxY = y;
+        }
+        minY = Math.max(0, minY);
+        maxY = Math.min(H - 1, maxY);
+
+        const n = pts.length;
+        const xs = [];
+        for (let y = minY; y <= maxY; y++) {
+          xs.length = 0;
+          const scanY = y + 0.5;
+          for (let i = 0; i < n; i++) {
+            const p1 = pts[i];
+            const p2 = pts[(i + 1) % n];
+            const y1 = p1[1], y2 = p2[1];
+            if ((y1 <= scanY && y2 > scanY) || (y2 <= scanY && y1 > scanY)) {
+              const x = p1[0] + ((scanY - y1) * (p2[0] - p1[0])) / (y2 - y1);
+              xs.push(x);
+            }
+          }
+          xs.sort((a, b) => a - b);
+          const by = (y & 3) << 2;
+          const row = y * W;
+          for (let k = 0; k < xs.length - 1; k += 2) {
+            const xStart = Math.max(0, Math.round(xs[k]));
+            const xEnd = Math.min(W - 1, Math.round(xs[k + 1]));
+            if (!ditherHex) {
+              for (let x = xStart; x <= xEnd; x++) buf32[row + x] = cA;
+            } else {
+              for (let x = xStart; x <= xEnd; x++) {
+                const t = ratioFn(x, y);
+                const b = BAYER4[by + (x & 3)] / 16;
+                buf32[row + x] = t > b ? cB : cA;
+              }
+            }
+          }
+        }
+      }
+
+      function strokePoly(pts, hex) {
+        for (let i = 0; i < pts.length; i++) {
+          const a = pts[i];
+          const b = pts[(i + 1) % pts.length];
+          drawLine(a[0], a[1], b[0], b[1], hex);
+        }
+      }
+
+      function octPts(x0, y0, x1, y1, cx, cy) {
+        return [
+          [x0 + cx, y0],
+          [x1 - cx, y0],
+          [x1, y0 + cy],
+          [x1, y1 - cy],
+          [x1 - cx, y1],
+          [x0 + cx, y1],
+          [x0, y1 - cy],
+          [x0, y0 + cy]
+        ];
+      }
+
+      function tintPx(x, y, hex, alpha) {
+        x = x | 0; y = y | 0;
+        if (x < 0 || x >= W || y < 0 || y >= H) return;
+        const idx = y * W + x;
+        const dst = buf32[idx];
+        const dr = dst & 255;
+        const dg = (dst >> 8) & 255;
+        const db = (dst >> 16) & 255;
+        const src = hexToU32(hex);
+        const sr = src & 255;
+        const sg = (src >> 8) & 255;
+        const sb = (src >> 16) & 255;
+        const r = Math.round(dr + (sr - dr) * alpha);
+        const g = Math.round(dg + (sg - dg) * alpha);
+        const b = Math.round(db + (sb - db) * alpha);
+        buf32[idx] = ((255 << 24) | (b << 16) | (g << 8) | r) >>> 0;
+      }
+
+      function getLayout() {
+        const sideW = Math.max(32, Math.round(W * 0.068));
+        const ox0 = sideW;
+        const oy0 = 14;
+        const ox1 = W - sideW;
+        const oy1 = 250;
+        const oCx = 24, oCy = 18;
+
+        const mx0 = ox0 + 12, my0 = oy0 + 9;
+        const mx1 = ox1 - 12, my1 = oy1 - 9;
+        const mCx = 18, mCy = 13;
+
+        const ix0 = mx0 + 16, iy0 = my0 + 6;
+        const ix1 = mx1 - 16, iy1 = my1 - 6;
+        const iCx = 13, iCy = 9;
+
+        const floorY = 250;
+
+        return {
+          sideW, floorY,
+          ox0, oy0, ox1, oy1, oCx, oCy,
+          mx0, my0, mx1, my1, mCx, mCy,
+          ix0, iy0, ix1, iy1, iCx, iCy
+        };
+      }
+
+      // 16:9 projector screen rectangle anchored to the right side of the window
+      function getProjectorRect(L) {
+        const winW = L.ix1 - L.ix0;
+        const winH = L.iy1 - L.iy0;
+        const maxW = Math.floor(winW * 0.66) - 12;
+        const maxH = winH - 28;
+
+        let scrW = maxW;
+        let scrH = Math.round((scrW * 9) / 16);
+        if (scrH > maxH) {
+          scrH = maxH;
+          scrW = Math.round((scrH * 16) / 9);
+        }
+
+        const scrX1 = L.ix1 - 8;
+        const scrX0 = scrX1 - scrW;
+        const scrY0 = Math.round((L.iy0 + L.iy1 - scrH) / 2);
+        const scrY1 = scrY0 + scrH;
+        return { scrX0, scrY0, scrX1, scrY1, scrW, scrH };
+      }
+
+      function syncProjectorOverlay() {
+        const L = getLayout();
+        const P = getProjectorRect(L);
+
+        projectorLayer.style.left = ((P.scrX0 / W) * 100) + '%';
+        projectorLayer.style.top = ((P.scrY0 / H) * 100) + '%';
+        projectorLayer.style.width = ((P.scrW / W) * 100) + '%';
+        projectorLayer.style.height = ((P.scrH / H) * 100) + '%';
+
+        const shouldShow = projectorOpen && projAnim >= 0.99;
+        projectorLayer.classList.toggle('visible', shouldShow);
+        projectorLayer.setAttribute('aria-hidden', shouldShow ? 'false' : 'true');
+      }
+
+      function buildStaticScene() {
+        const L = getLayout();
+        const floorY = L.floorY;
+
+        // 1. CEILING & WALLS (Dark Purple / Midnight Blue Vibe)
+        fillDitherRect(0, 0, W, 12, '#0a0817', '#131029', (x, y) => y / 12);
+        for (let rx = 24; rx < W; rx += 48) {
+          fillRect(rx, 0, 2, 11, '#060510');
+          fillRect(rx + 2, 0, 1, 11, '#1c173b');
+        }
+
+        // Upper dark horizontal bulkhead beam
+        fillRect(0, 11, W, 9, '#19142b');
+        fillRect(0, 11, W, 1, '#2a2247');
+        fillRect(0, 19, W, 2, '#0c0917');
+        for (let bx = 12; bx < W; bx += 36) {
+          setPx(bx, 15, hexToU32('#362b59'));
+          setPx(bx + 1, 15, hexToU32('#0f0c1c'));
+        }
+
+        // Main left & right interior walls
+        fillDitherRect(0, 21, W, floorY - 21, '#0c0e24', '#161538', (x, y) => (y - 21) / (floorY - 21));
+
+        // Recessed alcove panels behind the top of the window
+        fillRect(L.ox0 + 10, 20, L.ox1 - L.ox0 - 20, 16, '#100f24');
+        const alcoveW = Math.floor((L.ox1 - L.ox0 - 40) / 3);
+        for (let i = 0; i < 3; i++) {
+          const ax = L.ox0 + 18 + i * (alcoveW + 6);
+          fillRect(ax, 21, alcoveW, 12, i === 1 ? '#1b1533' : '#15142e');
+          fillRect(ax, 21, alcoveW, 1, '#090814');
+        }
+
+        // Left wall sci-fi tech paneling & diagonal shadow shaft
+        fillDitherRect(0, 21, L.ox0 + 8, 172, '#0e1029', '#191940', (x, y) => {
+          return Math.min(1, Math.max(0, (x * 0.6 + y * 0.4) / 75));
+        });
+        fillPoly([
+          [0, 38], [L.ox0, 52], [L.ox0, 82], [0, 62]
+        ], '#141536', '#1e1c4a', (x, y) => (x + y) / 115);
+
+        const lw = L.ox0;
+        fillRect(0, 74, lw, 1, '#070817');
+        fillRect(0, 75, lw, 1, '#262452');
+        fillRect(0, 126, lw, 1, '#070817');
+        fillRect(Math.floor(lw * 0.52), 21, 1, 171, '#070817');
+        fillRect(Math.floor(lw * 0.52) + 1, 21, 1, 171, '#22204a');
+
+        // Small vent on left wall
+        for (let vy = 88; vy <= 108; vy += 3) {
+          fillRect(6, vy, Math.max(8, lw - 16), 1, '#060714');
+          fillRect(6, vy + 1, Math.max(8, lw - 16), 1, '#252352');
+        }
+
+        // Right wall sci-fi paneling
+        const rwX = L.ox1;
+        const rwW = W - rwX;
+        fillRect(rwX, 74, rwW, 1, '#070817');
+        fillRect(rwX, 75, rwW, 1, '#262452');
+        fillRect(rwX, 130, rwW, 1, '#070817');
+        fillRect(rwX + Math.floor(rwW * 0.45), 21, 1, 109, '#070817');
+        fillRect(rwX + Math.floor(rwW * 0.45) + 1, 21, 1, 109, '#22204a');
+        fillRect(W - 8, 22, 2, 170, '#0a0b1f');
+        fillRect(W - 6, 22, 1, 170, '#2b285c');
+
+        // Left & right side shelves / consoles
+        const shelfY = 192;
+        fillRect(0, shelfY, lw + 6, 3, '#292754');
+        fillRect(0, shelfY + 3, lw + 6, 7, '#12122b');
+        fillRect(0, shelfY + 10, lw + 6, 2, '#070714');
+
+        fillRect(rwX - 6, shelfY, rwW + 6, 3, '#292754');
+        fillRect(rwX - 6, shelfY + 3, rwW + 6, 7, '#12122b');
+        fillRect(rwX - 6, shelfY + 10, rwW + 6, 2, '#070714');
+
+        // Lower wall panels below shelves
+        const lowY = shelfY + 12;
+        const lowH = floorY - lowY;
+        fillRect(0, lowY, lw + 6, lowH, '#0b0c21');
+        fillRect(4, lowY + 6, Math.max(10, lw - 8), Math.max(10, lowH - 12), '#131333');
+        strokePoly([
+          [4, lowY + 6], [4 + Math.max(10, lw - 8), lowY + 6],
+          [4 + Math.max(10, lw - 8), floorY - 6], [4, floorY - 6]
+        ], '#070714');
+
+        fillRect(rwX - 6, lowY, rwW + 6, lowH, '#0b0c21');
+        fillRect(rwX + 4, lowY + 6, Math.max(10, rwW - 10), Math.max(10, lowH - 12), '#131333');
+        strokePoly([
+          [rwX + 4, lowY + 6], [W - 6, lowY + 6],
+          [W - 6, floorY - 6], [rwX + 4, floorY - 6]
+        ], '#070714');
+
+        // 2. LEFT CARGO CRATE
+        const crateW = Math.min(22, lw - 6);
+        const crateX = 0;
+        const crateH = 36;
+        const crateY = shelfY - crateH;
+        fillRect(crateX + crateW, crateY + 4, 3, crateH - 4, '#080817');
+        fillRect(crateX, crateY, crateW, crateH, '#2e2540');
+        fillRect(crateX, crateY, crateW, 2, '#413559');
+        fillRect(crateX + crateW - 2, crateY, 2, crateH, '#211a2e');
+        fillRect(crateX, crateY + crateH - 2, crateW, 2, '#171221');
+        fillRect(crateX + 3, crateY + 5, crateW - 8, crateH - 10, '#261e36');
+        fillRect(crateX + 4, crateY + 6, crateW - 10, 1, '#392e4f');
+        fillRect(crateX + crateW - 7, crateY + 15, 2, 6, '#574875');
+        setPx(crateX + 2, crateY + 3, hexToU32('#524470'));
+        setPx(crateX + crateW - 4, crateY + 3, hexToU32('#524470'));
+        setPx(crateX + 2, crateY + crateH - 4, hexToU32('#1b1526'));
+
+        // 3. RIGHT WALL MONITOR CASING & AMBIENT VIOLET GLOW
+        const monW = Math.min(18, Math.max(13, rwW - 10));
+        const monX = rwX + Math.floor((rwW - monW) / 2);
+        const monY = shelfY - 28;
+        const monH = 22;
+        for (let gy = monY - 6; gy < monY + monH + 6; gy++) {
+          for (let gx = monX - 6; gx < monX + monW + 6; gx++) {
+            const dx = Math.max(0, monX - gx, gx - (monX + monW - 1));
+            const dy = Math.max(0, monY - gy, gy - (monY + monH - 1));
+            const dist = Math.sqrt(dx * dx + dy * dy);
+            if (dist > 0 && dist < 6.5) {
+              tintPx(gx, gy, '#8b5cf6', (1 - dist / 6.5) * 0.25);
+            }
+          }
+        }
+        fillRect(monX - 1, monY - 1, monW + 2, monH + 2, '#070714');
+        fillRect(monX, monY, monW, monH, '#201e42');
+        fillRect(monX + 2, monY + 2, monW - 4, monH - 6, '#0c0a1f');
+        fillRect(monX + 3, monY + monH - 3, 2, 1, '#60a5fa');
+        fillRect(monX + 7, monY + monH - 3, 2, 1, '#a78bfa');
+        fillRect(monX + 11, monY + monH - 3, 2, 1, '#c084fc');
+
+        // 4. REFLECTIVE DARK BLUE / PURPLE METAL FLOOR (Small strip at bottom)
+        fillDitherRect(0, floorY, W, H - floorY, '#080a21', '#111236', (x, y) => {
+          return Math.min(1, (x / W) * 0.6 + ((y - floorY) / Math.max(1, H - floorY)) * 0.4);
+        });
+
+        const refX0 = Math.round(W * 0.56);
+        const refX1 = Math.round(W * 0.94);
+        const refBX0 = Math.round(W * 0.50);
+        const refBX1 = Math.round(W * 0.98);
+        fillPoly([
+          [refX0, floorY],
+          [refX1, floorY],
+          [refBX1, H],
+          [refBX0, H]
+        ], '#18184a', '#2b256e', (x, y) => {
+          const vy = (y - floorY) / Math.max(1, H - floorY);
+          const cx = (x - refBX0) / Math.max(1, refBX1 - refBX0);
+          return Math.min(1, vy * 0.55 + Math.sin(cx * Math.PI) * 0.45);
+        });
+
+        fillPoly([
+          [Math.round(W * 0.64), floorY + 4],
+          [Math.round(W * 0.90), floorY + 4],
+          [Math.round(W * 0.95), H - 2],
+          [Math.round(W * 0.58), H - 2]
+        ], '#302978', '#473ba3', (x, y) => (y - (floorY + 4)) / Math.max(1, H - floorY - 6));
+
+        const vpX = Math.floor(W / 2);
+        const vpY = 85;
+        const seamTargets = [-0.55, -0.28, -0.08, 0.0, 0.14, 0.38, 0.65];
+        for (const t of seamTargets) {
+          const bx = vpX + Math.round(t * W);
+          const tx = vpX + Math.round((bx - vpX) * ((floorY - vpY) / (H - vpY)));
+          const isLit = tx > refX0 - 10;
+          drawLine(tx, floorY, bx, H - 1, isLit ? '#26215c' : '#060717');
+          drawLine(tx + 1, floorY, bx + 1, H - 1, isLit ? '#4f44a8' : '#1b1a47');
+        }
+
+        for (const jy of [floorY + 6, floorY + 13]) {
+          if (jy < H - 1) {
+            fillRect(0, jy, W, 1, '#060717');
+            fillRect(0, jy + 1, W, 1, '#1d1b4a');
+          }
+        }
+        for (const jy of [floorY + 6, floorY + 13]) {
+          if (jy < H - 1) {
+            const t = (jy - floorY) / Math.max(1, H - floorY);
+            const lx = Math.round(refX0 + (refBX0 - refX0) * t);
+            const rx = Math.round(refX1 + (refBX1 - refX1) * t);
+            fillRect(lx, jy, rx - lx, 1, '#2b256e');
+            fillRect(lx, jy + 1, rx - lx, 1, '#584bb8');
+          }
+        }
+
+        fillDitherRect(L.ox0 + 16, floorY, L.ox1 - L.ox0 - 32, 4, '#050614', '#090a21', (x, y) => (y - floorY) / 4);
+
+        // 5. COMPACT SUPPORT PEDESTALS UNDER THE WINDOW
+        const pedW = Math.max(30, Math.round((L.ox1 - L.ox0) * 0.11));
+        const ped1X = L.ox0 + Math.round((L.ox1 - L.ox0) * 0.24);
+        const ped2X = L.ox1 - Math.round((L.ox1 - L.ox0) * 0.24) - pedW;
+        for (const px of [ped1X, ped2X]) {
+          fillRect(px - 2, floorY + 4, pedW + 4, 2, '#040512');
+          fillRect(px, floorY - 3, pedW, 7, '#161636');
+          fillRect(px, floorY - 3, pedW, 1, '#2c2a61');
+          fillRect(px, floorY + 3, pedW, 1, '#0b0b1c');
+          fillRect(px + 3, floorY - 1, pedW - 6, 3, '#101029');
+          setPx(px + 2, floorY - 2, hexToU32('#3f3b80'));
+          setPx(px + pedW - 3, floorY - 2, hexToU32('#3f3b80'));
+        }
+
+        // 6. GIANT OCTAGONAL SPACESHIP WINDOW FRAME
+        const outer = octPts(L.ox0, L.oy0, L.ox1, L.oy1, L.oCx, L.oCy);
+        const mid   = octPts(L.mx0, L.my0, L.mx1, L.my1, L.mCx, L.mCy);
+        const inner = octPts(L.ix0, L.iy0, L.ix1, L.iy1, L.iCx, L.iCy);
+
+        strokePoly(octPts(L.ox0 - 1, L.oy0 - 1, L.ox1 + 1, L.oy1 + 1, L.oCx, L.oCy), '#070614');
+        fillPoly(outer, '#1b1a38');
+
+        fillPoly([outer[0], outer[1], mid[1], mid[0]], '#26244d');
+        fillPoly([outer[7], outer[0], mid[0], mid[7]], '#2c2959');
+        fillPoly([outer[1], outer[2], mid[2], mid[1]], '#211f45');
+
+        fillPoly([mid[5], mid[4], outer[4], outer[5]], '#131229');
+        fillPoly([mid[6], mid[5], outer[5], outer[6]], '#100f24');
+        fillPoly([mid[4], mid[3], outer[3], outer[4]], '#161530');
+
+        drawLine(outer[0][0], outer[0][1], outer[1][0], outer[1][1], '#3a3670');
+        drawLine(outer[7][0], outer[7][1], outer[0][0], outer[0][1], '#3a3670');
+        drawLine(outer[5][0], outer[5][1], outer[4][0], outer[4][1], '#0a091a');
+        drawLine(outer[6][0], outer[6][1], outer[5][0], outer[5][1], '#0a091a');
+        drawLine(outer[3][0], outer[3][1], outer[4][0], outer[4][1], '#0d0c21');
+
+        for (let i = 0; i < 8; i++) {
+          drawLine(outer[i][0], outer[i][1], mid[i][0], mid[i][1], '#0e0d21');
+        }
+        const topSeam1 = L.ox0 + Math.round((L.ox1 - L.ox0) * 0.34);
+        const topSeam2 = L.ox0 + Math.round((L.ox1 - L.ox0) * 0.66);
+        for (const sx of [topSeam1, topSeam2]) {
+          drawLine(sx, L.oy0 + 1, sx, L.my0 - 1, '#111026');
+          drawLine(sx + 1, L.oy0 + 1, sx + 1, L.my0 - 1, '#322e61');
+          drawLine(sx, L.my1 + 1, sx, L.oy1 - 1, '#0c0b1c');
+          drawLine(sx + 1, L.my1 + 1, sx + 1, L.oy1 - 1, '#26234d');
+        }
+
+        strokePoly(mid, '#09091c');
+        strokePoly(octPts(L.mx0 - 1, L.my0 - 1, L.mx1 + 1, L.my1 + 1, L.mCx, L.mCy), '#332f63');
+
+        // 7. DEEP RECESSED 3D INNER BEVEL & RIBBED SIDE FINS
+        fillPoly(mid, '#070717');
+        fillPoly([mid[0], mid[1], inner[1], inner[0]], '#0b0b24');
+        drawLine(inner[0][0], inner[0][1] - 1, inner[1][0], inner[1][1] - 1, '#24225c');
+
+        fillPoly([inner[5], inner[4], mid[4], mid[5]], '#18184a', '#2c2773', (x, y) => {
+          return (mid[5][1] - y) / Math.max(1, mid[5][1] - inner[5][1]);
+        });
+        drawLine(mid[5][0], mid[5][1] - 1, mid[4][0], mid[4][1] - 1, '#4c43a8');
+
+        fillPoly([mid[7], mid[0], inner[0], inner[7]], '#141540');
+        fillPoly([mid[1], mid[2], inner[2], inner[1]], '#1d1d59');
+        fillPoly([mid[6], mid[5], inner[5], inner[6]], '#222166');
+        fillPoly([mid[4], mid[3], inner[3], inner[4]], '#312c82');
+
+        const wallTopY = L.iy0 + L.iCy;
+        const wallBotY = L.iy1 - L.iCy;
+        const numRibs = 8;
+        const segH = (wallBotY - wallTopY) / numRibs;
+
+        for (let i = 0; i < numRibs; i++) {
+          const sy0 = Math.round(wallTopY + i * segH);
+          const sy1 = Math.round(wallTopY + (i + 1) * segH);
+          const midY = Math.round((sy0 + sy1) / 2);
+
+          fillPoly([
+            [L.mx0 + 1, sy0],
+            [L.ix0 - 1, sy0 + 2],
+            [L.ix0 - 1, sy1 - 2],
+            [L.mx0 + 1, sy1]
+          ], i % 2 === 0 ? '#141645' : '#1a1b54');
+          fillPoly([
+            [L.mx0 + 1, sy0],
+            [L.ix0 - 1, sy0 + 2],
+            [L.ix0 - 1, midY],
+            [L.mx0 + 1, midY - 1]
+          ], '#27266e');
+          drawLine(L.mx0 + 1, sy0, L.ix0 - 1, sy0 + 2, '#534cb8');
+          drawLine(L.mx0 + 1, sy1 - 1, L.ix0 - 1, sy1 - 2, '#060614');
+
+          fillPoly([
+            [L.ix1 + 1, sy0 + 2],
+            [L.mx1 - 1, sy0],
+            [L.mx1 - 1, sy1],
+            [L.ix1 + 1, sy1 - 2]
+          ], i % 2 === 0 ? '#1c1d59' : '#24236e');
+          fillPoly([
+            [L.ix1 + 1, sy0 + 2],
+            [L.mx1 - 1, sy0],
+            [L.mx1 - 1, midY - 1],
+            [L.ix1 + 1, midY]
+          ], '#35318a');
+          drawLine(L.ix1 + 1, sy0 + 2, L.mx1 - 1, sy0, '#6e64d4');
+          drawLine(L.ix1 + 1, sy1 - 2, L.mx1 - 1, sy1 - 1, '#070717');
+        }
+
+        // 8. AIRTIGHT INDIGO-VIOLET INNER RIM + TRANSPARENT VIEWPORT CUTOUT
+        fillPoly(octPts(L.ix0 - 1, L.iy0 - 1, L.ix1 + 1, L.iy1 + 2, L.iCx, L.iCy), '#5c58c9');
+        fillPoly(octPts(L.ix0, L.iy0, L.ix1, L.iy1 + 1, L.iCx, L.iCy), '#00000000');
+
+        staticBuf = new Uint32Array(buf32);
+      }
+
+      function drawProjectorFrame(L, tick) {
+        if (projAnim <= 0) return;
+
+        const P = getProjectorRect(L);
+        const t = 1 - Math.pow(1 - projAnim, 3); // Ease-out cubic
+
+        const curW = Math.max(6, Math.round(P.scrW * t));
+        const curX0 = P.scrX1 - curW;
+        const curX1 = P.scrX1;
+        const curY0 = P.scrY0;
+        const curY1 = P.scrY1;
+
+        const pad = 6;
+        const bx0 = curX0 - pad;
+        const by0 = curY0 - pad;
+        const bx1 = curX1 + pad;
+        const by1 = curY1 + pad;
+
+        // Top & Bottom mechanical support struts anchored to the window frame
+        const strutLeftX = Math.max(curX0 + 14, Math.round(curX0 + curW * 0.25));
+        const strutRightX = Math.min(curX1 - 18, Math.round(curX1 - curW * 0.2));
+        for (const sx of [strutLeftX, strutRightX]) {
+          if (sx < bx1 - 6 && sx > bx0 + 6) {
+            // Top strut
+            fillRect(sx, L.iy0, 5, by0 - L.iy0, '#181736');
+            fillRect(sx + 1, L.iy0, 1, by0 - L.iy0, '#322e66');
+            fillRect(sx + 4, L.iy0, 1, by0 - L.iy0, '#09091a');
+            // Bottom strut
+            fillRect(sx, by1, 5, L.iy1 - by1 + 1, '#181736');
+            fillRect(sx + 1, by1, 1, L.iy1 - by1 + 1, '#322e66');
+            fillRect(sx + 4, by1, 1, L.iy1 - by1 + 1, '#09091a');
+          }
+        }
+
+        // Right-side horizontal mounting arms anchored to the right window rim
+        for (const armY of [by0 + 18, by1 - 22]) {
+          fillRect(bx1, armY, L.ix1 - bx1 + 1, 5, '#1b193d');
+          fillRect(bx1, armY, L.ix1 - bx1 + 1, 1, '#3d3878');
+          fillRect(bx1, armY + 4, L.ix1 - bx1 + 1, 1, '#09091c');
+        }
+
+        // Projector housing outer shadow + main dark indigo bezel
+        fillRect(bx0 - 1, by0 - 1, (bx1 - bx0) + 2, (by1 - by0) + 2, '#070614');
+        fillRect(bx0, by0, bx1 - bx0, by1 - by0, '#191838');
+
+        // 3D beveled frame edges
+        fillRect(bx0, by0, bx1 - bx0, 2, '#35316b');
+        fillRect(bx0, by0, 2, by1 - by0, '#2c295c');
+        fillRect(bx0, by1 - 2, bx1 - bx0, 2, '#0d0c21');
+        fillRect(bx1 - 2, by0, 2, by1 - by0, '#0f0e26');
+
+        // Corner armored clamps
+        const clampSize = 7;
+        for (const [cx, cy] of [
+          [bx0, by0],
+          [bx1 - clampSize, by0],
+          [bx0, by1 - clampSize],
+          [bx1 - clampSize, by1 - clampSize]
+        ]) {
+          fillRect(cx, cy, clampSize, clampSize, '#262352');
+          fillRect(cx, cy, clampSize, 1, '#4c4696');
+          fillRect(cx, cy, 1, clampSize, '#4c4696');
+          setPx(cx + 3, cy + 3, hexToU32('#7c75db'));
+        }
+
+        // Top holo-projector lens bar & blinking status LEDs
+        const barW = Math.min(44, Math.max(18, Math.floor((bx1 - bx0) * 0.28)));
+        const barX = Math.round((bx0 + bx1 - barW) / 2);
+        fillRect(barX, by0 - 2, barW, 4, '#23214a');
+        fillRect(barX + 2, by0 - 1, barW - 4, 2, '#0c0b21');
+        const ledActive = (tick % 8) < 6;
+        fillRect(barX + 4, by0 - 1, 3, 1, ledActive ? '#a78bfa' : '#312e81');
+        fillRect(barX + barW - 7, by0 - 1, 3, 1, '#60a5fa');
+
+        // Inner glowing violet-indigo rim
+        fillRect(curX0 - 1, curY0 - 1, curW + 2, (curY1 - curY0) + 2, '#6c6ae0');
+
+        // Inside the 16:9 screen:
+        if (projAnim < 0.99) {
+          // Animated sci-fi boot scanlines while sliding open/closed
+          fillDitherRect(curX0, curY0, curW, curY1 - curY0, '#080717', '#161438', (x, y) => {
+            return (y % 4 === 0) ? 0.85 : 0.15;
+          });
+          fillRect(curX0, curY0, 2, curY1 - curY0, '#818cf8');
+        } else {
+          // Fully open -> transparent cutout so #projector-layer <video> shines through!
+          fillRect(curX0, curY0, curW, curY1 - curY0, '#00000000');
+        }
+      }
+
+      function drawDynamicDetails(tick) {
+        buf32.set(staticBuf);
+        const L = getLayout();
+
+        const ledPalette = ['#818cf8', '#a78bfa', '#60a5fa', '#c084fc', '#6366f1'];
+        const topPositions = [
+          L.ox0 + Math.round((L.ox1 - L.ox0) * 0.16),
+          Math.round(W / 2) - 8,
+          L.ox1 - Math.round((L.ox1 - L.ox0) * 0.16) - 16
+        ];
+        const botPositions = [
+          L.ox0 + Math.round((L.ox1 - L.ox0) * 0.19),
+          L.ox1 - Math.round((L.ox1 - L.ox0) * 0.19) - 16
+        ];
+
+        for (let g = 0; g < topPositions.length; g++) {
+          const gx = topPositions[g];
+          const gy = L.oy0 + 3;
+          fillRect(gx - 1, gy - 1, 17, 5, '#0f0e26');
+          for (let i = 0; i < 5; i++) {
+            const on = ((tick + g * 3 + i * 2) % 19) !== 0;
+            fillRect(gx + i * 3, gy, 2, 3, on ? ledPalette[(i + g) % ledPalette.length] : '#1c1a40');
+          }
+        }
+
+        for (let g = 0; g < botPositions.length; g++) {
+          const gx = botPositions[g];
+          const gy = L.oy1 - 6;
+          fillRect(gx - 1, gy - 1, 17, 5, '#0c0b21');
+          for (let i = 0; i < 5; i++) {
+            const on = ((tick + g * 5 + i * 3) % 23) !== 0;
+            fillRect(gx + i * 3, gy, 2, 3, on ? ledPalette[(i + g + 2) % ledPalette.length] : '#181638');
+          }
+        }
+
+        const rwX = L.ox1;
+        const rwW = W - rwX;
+        const monW = Math.min(18, Math.max(13, rwW - 10));
+        const monX = rwX + Math.floor((rwW - monW) / 2);
+        const monY = 192 - 28;
+        const monH = 22;
+        const scrX = monX + 3;
+        const scrY = monY + 3;
+        const scrW = monW - 6;
+        const scrH = monH - 8;
+
+        const barColors = ['#a78bfa', '#60a5fa', '#818cf8', '#c084fc', '#6366f1'];
+        for (let row = 0; row < scrH; row += 2) {
+          const phase = (tick + row * 3) % 12;
+          const barLen = Math.max(2, Math.min(scrW, Math.round(scrW * (0.45 + 0.5 * Math.abs(Math.sin((tick + row * 2) * 0.25))))));
+          fillRect(scrX, scrY + row, barLen, 1, barColors[(row + (phase > 8 ? 1 : 0)) % barColors.length]);
+        }
+
+        // Draw projector screen frame/cutout if active or animating
+        drawProjectorFrame(L, tick);
+
+        ctx.putImageData(imgData, 0, 0);
+      }
+
+      function animateProjector() {
+        if (animRaf) cancelAnimationFrame(animRaf);
+        const duration = 200; // ms
+        const startAnim = projAnim;
+        const targetAnim = projectorOpen ? 1 : 0;
+        const startTime = performance.now();
+
+        function step(now) {
+          const elapsed = now - startTime;
+          const p = Math.min(1, elapsed / duration);
+          projAnim = startAnim + (targetAnim - startAnim) * p;
+          syncProjectorOverlay();
+          drawDynamicDetails(tick);
+
+          if (p < 1) {
+            animRaf = requestAnimationFrame(step);
+          } else {
+            projAnim = targetAnim;
+            animRaf = null;
+            syncProjectorOverlay();
+            drawDynamicDetails(tick);
+          }
+        }
+
+        animRaf = requestAnimationFrame(step);
+      }
+
+      function toggleProjector() {
+        setProjector(!projectorOpen);
+      }
+
+      function setProjector(open) {
+        if (projectorOpen === open) return;
+        if (!open && focusMode) setFocus(false);
+
+        projectorOpen = open;
+        if (!projectorOpen && !projectorVideo.paused) {
+          projectorVideo.pause();
+        }
+        animateProjector();
+        updateControlsUI();
+      }
+
+      // Map the 16:9 projector screen exactly onto the viewport (cover)
+      function getFocusTransform() {
+        const L = getLayout();
+        const P = getProjectorRect(L);
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+
+        const sx = (P.scrX0 / W) * vw;
+        const sy = (P.scrY0 / H) * vh;
+        const sw = (P.scrW / W) * vw;
+        const sh = (P.scrH / H) * vh;
+
+        const scale = Math.max(vw / sw, vh / sh);
+        const cx = sx + sw / 2;
+        const cy = sy + sh / 2;
+        const tx = -(cx - vw / 2) * scale;
+        const ty = -(cy - vh / 2) * scale;
+
+        return `translate(${tx.toFixed(2)}px, ${ty.toFixed(2)}px) scale(${scale.toFixed(4)})`;
+      }
+
+      function applyCameraTransform(instant) {
+        const transform = focusMode
+          ? getFocusTransform()
+          : 'translate(0px, 0px) scale(1)';
+
+        if (instant) {
+          cameraEl.style.transition = 'none';
+          cameraEl.style.transform = transform;
+          void cameraEl.offsetWidth;
+          cameraEl.style.transition = '';
+        } else {
+          cameraEl.style.transform = transform;
+        }
+      }
+
+      function setFocus(on) {
+        if (focusMode === on) return;
+
+        focusMode = on;
+        clearTimeout(focusTimer);
+        bridgeViewport.classList.toggle('projector-focus', on);
+
+        if (on) {
+          if (!projectorOpen) setProjector(true);
+
+          // Let the screen deploy a beat, then push the camera in
+          if (projAnim >= 0.99) {
+            requestAnimationFrame(() => applyCameraTransform(false));
+          } else {
+            focusTimer = setTimeout(() => applyCameraTransform(false), 230);
+          }
+        } else {
+          applyCameraTransform(false);
+        }
+
+        updateControlsUI();
+      }
+
+      function toggleFocus() {
+        setFocus(!focusMode);
+      }
+
+      function updateControlsUI() {
+        hudLed.classList.toggle('on', projectorOpen);
+        btnProjector.classList.toggle('active', projectorOpen);
+        btnProjector.setAttribute('aria-pressed', String(projectorOpen));
+        btnFocus.classList.toggle('active', focusMode);
+        btnFocus.setAttribute('aria-pressed', String(focusMode));
+      }
+
+      function setHudHidden(hidden) {
+        sceneHud.classList.toggle('hidden', hidden);
+        uiPeek.classList.toggle('visible', hidden);
+      }
+
+      function togglePageFullscreen() {
+        if (!document.fullscreenElement) {
+          const request = bridgeViewport.requestFullscreen
+            ? bridgeViewport.requestFullscreen()
+            : Promise.reject(new Error('fullscreen unsupported'));
+          if (request && request.catch) request.catch(() => {});
+        } else if (document.exitFullscreen) {
+          document.exitFullscreen().catch(() => {});
+        }
+      }
+
+      function updatePageButton() {
+        const isFull = Boolean(document.fullscreenElement);
+        btnPage.classList.toggle('active', isFull);
+        btnPage.setAttribute('aria-pressed', String(isFull));
+      }
+
+      function updateVideoStandbyState() {
+        const hasSrc = Boolean(projectorVideo.getAttribute('src') || projectorVideo.currentSrc);
+        projectorStandby.classList.toggle('hidden', hasSrc);
+      }
+
+      function loadVideoFile(file) {
+        if (!file || !file.type.startsWith('video/')) return;
+        if (currentObjectUrl) URL.revokeObjectURL(currentObjectUrl);
+        currentObjectUrl = URL.createObjectURL(file);
+        projectorVideo.src = currentObjectUrl;
+        updateVideoStandbyState();
+        projectorVideo.play().catch(() => {});
+      }
+
+      // Keyboard controls: P projector, F full screen, H hide UI, Esc exit focus
+      window.addEventListener('keydown', (e) => {
+        if (e.metaKey || e.ctrlKey || e.altKey) return;
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+        if (tag === 'input' || tag === 'textarea') return;
+
+        if (e.key === 'p' || e.key === 'P') {
+          e.preventDefault();
+          toggleProjector();
+        } else if (e.key === 'f' || e.key === 'F') {
+          e.preventDefault();
+          toggleFocus();
+        } else if (e.key === 'h' || e.key === 'H') {
+          e.preventDefault();
+          setHudHidden(!sceneHud.classList.contains('hidden'));
+        } else if (e.key === 'Escape' && focusMode) {
+          e.preventDefault();
+          setFocus(false);
+        }
+      });
+
+      // HUD buttons
+      btnProjector.addEventListener('click', toggleProjector);
+      btnFocus.addEventListener('click', toggleFocus);
+      btnPage.addEventListener('click', togglePageFullscreen);
+      btnHide.addEventListener('click', () => setHudHidden(true));
+      uiPeek.addEventListener('click', () => setHudHidden(false));
+
+      document.addEventListener('fullscreenchange', () => {
+        updatePageButton();
+        if (focusMode) setTimeout(() => applyCameraTransform(true), 120);
+      });
+
+      // Local video picker & drag-and-drop support
+      projLoadBtn.addEventListener('click', () => projFileInput.click());
+      projFileInput.addEventListener('change', (e) => {
+        if (e.target.files && e.target.files[0]) {
+          loadVideoFile(e.target.files[0]);
+        }
+      });
+
+      projectorLayer.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        projectorLayer.classList.add('drag-over');
+      });
+      projectorLayer.addEventListener('dragleave', () => {
+        projectorLayer.classList.remove('drag-over');
+      });
+      projectorLayer.addEventListener('drop', (e) => {
+        e.preventDefault();
+        projectorLayer.classList.remove('drag-over');
+        if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+          loadVideoFile(e.dataTransfer.files[0]);
+        }
+      });
+
+      projectorVideo.addEventListener('loadedmetadata', updateVideoStandbyState);
+      projectorVideo.addEventListener('emptied', updateVideoStandbyState);
+      updateVideoStandbyState();
+
+      function rebuild() {
+        const aspect = window.innerWidth / Math.max(1, window.innerHeight);
+        const targetW = Math.max(360, Math.min(760, Math.round(H * aspect)));
+        initBuffer(targetW);
+        buildStaticScene();
+        syncProjectorOverlay();
+        drawDynamicDetails(tick);
+        if (focusMode) applyCameraTransform(true);
+      }
+
+      let tick = 0;
+      rebuild();
+      updateControlsUI();
+      updatePageButton();
+
+      // Start the live cosmic window after the controls are already wired.
+      // Cosmic.create pre-rolls synchronously, so defer it past first paint.
+      setTimeout(() => {
+        if (!window.Cosmic) return;
+        const cosmic = window.Cosmic.create(spaceCanvas);
+        const cosmicStart = performance.now();
+        let firstFrame = true;
+
+        const drawCosmic = (now) => {
+          cosmic.draw(Math.max(0, (now - cosmicStart) / 1000));
+          if (firstFrame) {
+            spaceCanvas.classList.add('ready');
+            firstFrame = false;
+          }
+          requestAnimationFrame(drawCosmic);
+        };
+        requestAnimationFrame(drawCosmic);
+      }, 80);
+
+      let resizeTimer = null;
+      window.addEventListener('resize', () => {
+        if (focusMode) applyCameraTransform(true);
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(rebuild, 50);
+      });
+
+      setInterval(() => {
+        tick = (tick + 1) % 10000;
+        drawDynamicDetails(tick);
+      }, 180);
+
+      // ---------------------------------------------------------------
+      // Player embed API. The parent player drives the projector and the
+      // host avatar; it never uses this page's own HUD or video element.
+      // ---------------------------------------------------------------
+      window.__bridge = {
+        setProjector(open) { setProjector(Boolean(open)); },
+        isProjectorOpen() { return projectorOpen; },
+        projectorRect() {
+          const L = getLayout();
+          const P = getProjectorRect(L);
+          const vw = window.innerWidth;
+          const vh = window.innerHeight;
+          return {
+            x: (P.scrX0 / W) * vw,
+            y: (P.scrY0 / H) * vh,
+            w: (P.scrW / W) * vw,
+            h: (P.scrH / H) * vh
+          };
+        }
+      };
+    })();
+  </script>
+</body>
+</html>
